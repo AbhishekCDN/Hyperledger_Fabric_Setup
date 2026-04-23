@@ -1,0 +1,85 @@
+# =====================================================
+# Buyer Peer + CouchDB Docker Compose
+# ✅ Network fix: rgl-fabric-network
+# ✅ Gossip mTLS fix: client cert/key for peer-to-peer
+# =====================================================
+
+services:
+
+  couchdb0.{{BUYER_DOMAIN}}:
+    image: couchdb:3.3.3
+    container_name: couchdb0.{{BUYER_DOMAIN}}
+    hostname: couchdb0.{{BUYER_DOMAIN}}
+    environment:
+      - COUCHDB_USER={{BUYER_ID}}-couch-admin
+      - COUCHDB_PASSWORD={{BUYER_ID}}-couch-secret
+    ports:
+      - "{{COUCH_PORT}}:5984"
+    volumes:
+      - couchdb0-{{BUYER_ID}}-data:/opt/couchdb/data
+    networks:
+      - rgl-fabric-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5984/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  peer0.{{BUYER_DOMAIN}}:
+    image: hyperledger/fabric-peer:2.5.4
+    container_name: peer0.{{BUYER_DOMAIN}}
+    hostname: peer0.{{BUYER_DOMAIN}}
+    environment:
+      # ── Core Identity ───────────────────────────────────────
+      - CORE_PEER_ID=peer0.{{BUYER_DOMAIN}}
+      - CORE_PEER_ADDRESS=peer0.{{BUYER_DOMAIN}}:{{PEER_PORT}}
+      - CORE_PEER_LOCALMSPID={{BUYER_MSP}}
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      # ── Gossip ──────────────────────────────────────────────
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.{{BUYER_DOMAIN}}:{{PEER_PORT}}
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.{{BUYER_DOMAIN}}:{{PEER_PORT}}
+      - CORE_PEER_GOSSIP_USELEADERELECTION=true
+      - CORE_PEER_GOSSIP_ORGLEADER=false
+      # ── Server TLS ──────────────────────────────────────────
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      # ── Client TLS (for gossip mTLS) ────────────────────────
+      - CORE_PEER_TLS_CLIENTAUTHREQUIRED=false
+      - CORE_PEER_TLS_CLIENTCERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_CLIENTKEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_CLIENTROOTCAS_FILES=/etc/hyperledger/fabric/tls/ca.crt
+      # ── Gossip TLS (peer-to-peer) ───────────────────────────
+      - CORE_PEER_GOSSIP_DIALtimeout=10s
+      - CORE_PEER_GOSSIP_SKIPHANDSHAKE=false
+      # ── CouchDB ─────────────────────────────────────────────
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb0.{{BUYER_DOMAIN}}:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME={{BUYER_ID}}-couch-admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD={{BUYER_ID}}-couch-secret
+      # ── Operations ──────────────────────────────────────────
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:{{OPS_PORT}}
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=rgl-fabric-network
+      - FABRIC_LOGGING_SPEC=INFO
+    ports:
+      - "{{PEER_PORT}}:7051"
+    volumes:
+      - ${FABRIC_PROJECT_ROOT}/network/crypto-material/peerOrganizations/{{BUYER_DOMAIN}}/peers/peer0.{{BUYER_DOMAIN}}/msp:/etc/hyperledger/fabric/msp
+      - ${FABRIC_PROJECT_ROOT}/network/crypto-material/peerOrganizations/{{BUYER_DOMAIN}}/peers/peer0.{{BUYER_DOMAIN}}/tls:/etc/hyperledger/fabric/tls
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - peer0-{{BUYER_ID}}-data:/var/hyperledger/production
+    depends_on:
+      couchdb0.{{BUYER_DOMAIN}}:
+        condition: service_healthy
+    networks:
+      - rgl-fabric-network
+
+volumes:
+  couchdb0-{{BUYER_ID}}-data:
+  peer0-{{BUYER_ID}}-data:
+
+networks:
+  rgl-fabric-network:
+    external: true

@@ -1,0 +1,1317 @@
+# =====================================================
+# configtx.yaml — Channel & Orderer Configuration
+# configtxgen tool yahi file read karta hai:
+# - Genesis block banana (orderer ke liye)
+# - Channel transaction file banana
+# =====================================================
+
+Organizations:
+
+  # RGL Organization definition
+  - &RGLOrg
+    Name: RGLMSP
+    ID: RGLMSP
+    MSPDir: ../crypto-material/peerOrganizations/rgl.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('RGLMSP.admin', 'RGLMSP.peer', 'RGLMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('RGLMSP.admin', 'RGLMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('RGLMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('RGLMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.rgl.internal
+        Port: 7051
+
+  # Orderer Organization definition
+  - &OrdererOrg
+    Name: OrdererMSP
+    ID: OrdererMSP
+    MSPDir: ../crypto-material/ordererOrganizations/rgl-network.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+
+    # ── Buyer1MSP (Auto-added by add-buyer.sh) ─────────────
+
+  - &Ak47MSP
+    Name: Ak47MSP
+    ID: Ak47MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/ak47.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Ak47MSP.admin', 'Ak47MSP.peer', 'Ak47MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Ak47MSP.admin', 'Ak47MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Ak47MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Ak47MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.ak47.internal
+        Port: 7051
+
+  - &Gunsellerv1MSP
+    Name: Gunsellerv1MSP
+    ID: Gunsellerv1MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/gunsellerv1.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Gunsellerv1MSP.admin', 'Gunsellerv1MSP.peer', 'Gunsellerv1MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Gunsellerv1MSP.admin', 'Gunsellerv1MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Gunsellerv1MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Gunsellerv1MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.gunsellerv1.internal
+        Port: 7051
+
+
+  - &NewautomaticsellerMSP
+    Name: NewautomaticsellerMSP
+    ID: NewautomaticsellerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/newautomaticseller.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('NewautomaticsellerMSP.admin', 'NewautomaticsellerMSP.peer', 'NewautomaticsellerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('NewautomaticsellerMSP.admin', 'NewautomaticsellerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('NewautomaticsellerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('NewautomaticsellerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.newautomaticseller.internal
+        Port: 7051
+
+
+  - &NewcdnsolMSP
+    Name: NewcdnsolMSP
+    ID: NewcdnsolMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/newcdnsol.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('NewcdnsolMSP.admin', 'NewcdnsolMSP.peer', 'NewcdnsolMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('NewcdnsolMSP.admin', 'NewcdnsolMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('NewcdnsolMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('NewcdnsolMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.newcdnsol.internal
+        Port: 7051
+
+
+  - &Testbuyer1MSP
+    Name: Testbuyer1MSP
+    ID: Testbuyer1MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/testbuyer1.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Testbuyer1MSP.admin', 'Testbuyer1MSP.peer', 'Testbuyer1MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Testbuyer1MSP.admin', 'Testbuyer1MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Testbuyer1MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Testbuyer1MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.testbuyer1.internal
+        Port: 7051
+
+
+  - &AppolopremierMSP
+    Name: AppolopremierMSP
+    ID: AppolopremierMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/appolopremier.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('AppolopremierMSP.admin', 'AppolopremierMSP.peer', 'AppolopremierMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('AppolopremierMSP.admin', 'AppolopremierMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('AppolopremierMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('AppolopremierMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.appolopremier.internal
+        Port: 7051
+
+
+  - &Testfix123MSP
+    Name: Testfix123MSP
+    ID: Testfix123MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/testfix123.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Testfix123MSP.admin', 'Testfix123MSP.peer', 'Testfix123MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Testfix123MSP.admin', 'Testfix123MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Testfix123MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Testfix123MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.testfix123.internal
+        Port: 7051
+
+
+  - &FixbuyertestingMSP
+    Name: FixbuyertestingMSP
+    ID: FixbuyertestingMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/fixbuyertesting.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('FixbuyertestingMSP.admin', 'FixbuyertestingMSP.peer', 'FixbuyertestingMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('FixbuyertestingMSP.admin', 'FixbuyertestingMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('FixbuyertestingMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('FixbuyertestingMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.fixbuyertesting.internal
+        Port: 7051
+
+
+  - &Fixbuyertesting1MSP
+    Name: Fixbuyertesting1MSP
+    ID: Fixbuyertesting1MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/fixbuyertesting1.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Fixbuyertesting1MSP.admin', 'Fixbuyertesting1MSP.peer', 'Fixbuyertesting1MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Fixbuyertesting1MSP.admin', 'Fixbuyertesting1MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Fixbuyertesting1MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Fixbuyertesting1MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.fixbuyertesting1.internal
+        Port: 7051
+
+
+  - &Fixbuyertesting2MSP
+    Name: Fixbuyertesting2MSP
+    ID: Fixbuyertesting2MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/fixbuyertesting2.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Fixbuyertesting2MSP.admin', 'Fixbuyertesting2MSP.peer', 'Fixbuyertesting2MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Fixbuyertesting2MSP.admin', 'Fixbuyertesting2MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Fixbuyertesting2MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Fixbuyertesting2MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.fixbuyertesting2.internal
+        Port: 7051
+
+
+  - &TestfixnewMSP
+    Name: TestfixnewMSP
+    ID: TestfixnewMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/testfixnew.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('TestfixnewMSP.admin', 'TestfixnewMSP.peer', 'TestfixnewMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('TestfixnewMSP.admin', 'TestfixnewMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('TestfixnewMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('TestfixnewMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.testfixnew.internal
+        Port: 7051
+
+
+  - &FixbuytestingdoneMSP
+    Name: FixbuytestingdoneMSP
+    ID: FixbuytestingdoneMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/fixbuytestingdone.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('FixbuytestingdoneMSP.admin', 'FixbuytestingdoneMSP.peer', 'FixbuytestingdoneMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('FixbuytestingdoneMSP.admin', 'FixbuytestingdoneMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('FixbuytestingdoneMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('FixbuytestingdoneMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.fixbuytestingdone.internal
+        Port: 7051
+
+
+  - &XyzMSP
+    Name: XyzMSP
+    ID: XyzMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/xyz.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('XyzMSP.admin', 'XyzMSP.peer', 'XyzMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('XyzMSP.admin', 'XyzMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('XyzMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('XyzMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.xyz.internal
+        Port: 7051
+
+
+  - &Dp26manufraturerMSP
+    Name: Dp26manufraturerMSP
+    ID: Dp26manufraturerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/dp26manufraturer.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Dp26manufraturerMSP.admin', 'Dp26manufraturerMSP.peer', 'Dp26manufraturerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Dp26manufraturerMSP.admin', 'Dp26manufraturerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Dp26manufraturerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Dp26manufraturerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.dp26manufraturer.internal
+        Port: 7051
+
+
+  - &M416MSP
+    Name: M416MSP
+    ID: M416MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/m416.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('M416MSP.admin', 'M416MSP.peer', 'M416MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('M416MSP.admin', 'M416MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('M416MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('M416MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.m416.internal
+        Port: 7051
+
+
+  - &Ump49MSP
+    Name: Ump49MSP
+    ID: Ump49MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/ump49.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Ump49MSP.admin', 'Ump49MSP.peer', 'Ump49MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Ump49MSP.admin', 'Ump49MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Ump49MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Ump49MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.ump49.internal
+        Port: 7051
+
+
+  - &AbcMSP
+    Name: AbcMSP
+    ID: AbcMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/abc.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('AbcMSP.admin', 'AbcMSP.peer', 'AbcMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('AbcMSP.admin', 'AbcMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('AbcMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('AbcMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.abc.internal
+        Port: 7051
+
+
+  - &Buyer1MSP
+    Name: Buyer1MSP
+    ID: Buyer1MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/buyer1.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Buyer1MSP.admin', 'Buyer1MSP.peer', 'Buyer1MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Buyer1MSP.admin', 'Buyer1MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Buyer1MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Buyer1MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.buyer1.internal
+        Port: 7051
+
+
+  - &Buyer2MSP
+    Name: Buyer2MSP
+    ID: Buyer2MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/buyer2.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Buyer2MSP.admin', 'Buyer2MSP.peer', 'Buyer2MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Buyer2MSP.admin', 'Buyer2MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Buyer2MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Buyer2MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.buyer2.internal
+        Port: 7051
+
+
+  - &NewbuyerMSP
+    Name: NewbuyerMSP
+    ID: NewbuyerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/newbuyer.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('NewbuyerMSP.admin', 'NewbuyerMSP.peer', 'NewbuyerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('NewbuyerMSP.admin', 'NewbuyerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('NewbuyerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('NewbuyerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.newbuyer.internal
+        Port: 7051
+
+
+  - &Buyertesting1MSP
+    Name: Buyertesting1MSP
+    ID: Buyertesting1MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/buyertesting1.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Buyertesting1MSP.admin', 'Buyertesting1MSP.peer', 'Buyertesting1MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Buyertesting1MSP.admin', 'Buyertesting1MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Buyertesting1MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Buyertesting1MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.buyertesting1.internal
+        Port: 7051
+
+
+  - &Buyertesting4MSP
+    Name: Buyertesting4MSP
+    ID: Buyertesting4MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/buyertesting4.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Buyertesting4MSP.admin', 'Buyertesting4MSP.peer', 'Buyertesting4MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Buyertesting4MSP.admin', 'Buyertesting4MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Buyertesting4MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Buyertesting4MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.buyertesting4.internal
+        Port: 7051
+
+
+  - &TestbuyerMSP
+    Name: TestbuyerMSP
+    ID: TestbuyerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/testbuyer.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('TestbuyerMSP.admin', 'TestbuyerMSP.peer', 'TestbuyerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('TestbuyerMSP.admin', 'TestbuyerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('TestbuyerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('TestbuyerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.testbuyer.internal
+        Port: 7051
+
+
+  - &MachinegunsellerMSP
+    Name: MachinegunsellerMSP
+    ID: MachinegunsellerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/machinegunseller.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('MachinegunsellerMSP.admin', 'MachinegunsellerMSP.peer', 'MachinegunsellerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('MachinegunsellerMSP.admin', 'MachinegunsellerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('MachinegunsellerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('MachinegunsellerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.machinegunseller.internal
+        Port: 7051
+
+
+  - &HellobuyerMSP
+    Name: HellobuyerMSP
+    ID: HellobuyerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/hellobuyer.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('HellobuyerMSP.admin', 'HellobuyerMSP.peer', 'HellobuyerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('HellobuyerMSP.admin', 'HellobuyerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('HellobuyerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('HellobuyerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.hellobuyer.internal
+        Port: 7051
+
+
+  - &NewakgundealerMSP
+    Name: NewakgundealerMSP
+    ID: NewakgundealerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/newakgundealer.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('NewakgundealerMSP.admin', 'NewakgundealerMSP.peer', 'NewakgundealerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('NewakgundealerMSP.admin', 'NewakgundealerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('NewakgundealerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('NewakgundealerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.newakgundealer.internal
+        Port: 7051
+
+
+  - &TlgMSP
+    Name: TlgMSP
+    ID: TlgMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/tlg.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('TlgMSP.admin', 'TlgMSP.peer', 'TlgMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('TlgMSP.admin', 'TlgMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('TlgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('TlgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.tlg.internal
+        Port: 7051
+
+
+  - &MahindracorpMSP
+    Name: MahindracorpMSP
+    ID: MahindracorpMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/mahindracorp.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('MahindracorpMSP.admin', 'MahindracorpMSP.peer', 'MahindracorpMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('MahindracorpMSP.admin', 'MahindracorpMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('MahindracorpMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('MahindracorpMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.mahindracorp.internal
+        Port: 7051
+
+
+  - &HelloworldMSP
+    Name: HelloworldMSP
+    ID: HelloworldMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/helloworld.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('HelloworldMSP.admin', 'HelloworldMSP.peer', 'HelloworldMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('HelloworldMSP.admin', 'HelloworldMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('HelloworldMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('HelloworldMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.helloworld.internal
+        Port: 7051
+
+
+  - &DemoclientMSP
+    Name: DemoclientMSP
+    ID: DemoclientMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/democlient.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('DemoclientMSP.admin', 'DemoclientMSP.peer', 'DemoclientMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('DemoclientMSP.admin', 'DemoclientMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('DemoclientMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('DemoclientMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.democlient.internal
+        Port: 7051
+
+
+  - &C21estateMSP
+    Name: C21estateMSP
+    ID: C21estateMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/c21estate.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('C21estateMSP.admin', 'C21estateMSP.peer', 'C21estateMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('C21estateMSP.admin', 'C21estateMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('C21estateMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('C21estateMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.c21estate.internal
+        Port: 7051
+
+
+  - &NikeMSP
+    Name: NikeMSP
+    ID: NikeMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/nike.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('NikeMSP.admin', 'NikeMSP.peer', 'NikeMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('NikeMSP.admin', 'NikeMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('NikeMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('NikeMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.nike.internal
+        Port: 7051
+
+
+  - &AddidasMSP
+    Name: AddidasMSP
+    ID: AddidasMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/addidas.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('AddidasMSP.admin', 'AddidasMSP.peer', 'AddidasMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('AddidasMSP.admin', 'AddidasMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('AddidasMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('AddidasMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.addidas.internal
+        Port: 7051
+
+
+  - &FabricdashboardMSP
+    Name: FabricdashboardMSP
+    ID: FabricdashboardMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/fabricdashboard.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('FabricdashboardMSP.admin', 'FabricdashboardMSP.peer', 'FabricdashboardMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('FabricdashboardMSP.admin', 'FabricdashboardMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('FabricdashboardMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('FabricdashboardMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.fabricdashboard.internal
+        Port: 7051
+
+
+  - &RglgunsellerMSP
+    Name: RglgunsellerMSP
+    ID: RglgunsellerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/rglgunseller.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('RglgunsellerMSP.admin', 'RglgunsellerMSP.peer', 'RglgunsellerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('RglgunsellerMSP.admin', 'RglgunsellerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('RglgunsellerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('RglgunsellerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.rglgunseller.internal
+        Port: 7051
+
+
+  - &VisheshgunsellerMSP
+    Name: VisheshgunsellerMSP
+    ID: VisheshgunsellerMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/visheshgunseller.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('VisheshgunsellerMSP.admin', 'VisheshgunsellerMSP.peer', 'VisheshgunsellerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('VisheshgunsellerMSP.admin', 'VisheshgunsellerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('VisheshgunsellerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('VisheshgunsellerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.visheshgunseller.internal
+        Port: 7051
+
+
+  - &SujalenterprisesMSP
+    Name: SujalenterprisesMSP
+    ID: SujalenterprisesMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/sujalenterprises.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('SujalenterprisesMSP.admin', 'SujalenterprisesMSP.peer', 'SujalenterprisesMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('SujalenterprisesMSP.admin', 'SujalenterprisesMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('SujalenterprisesMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('SujalenterprisesMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.sujalenterprises.internal
+        Port: 7051
+
+
+  - &ArpitenterprisesMSP
+    Name: ArpitenterprisesMSP
+    ID: ArpitenterprisesMSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/arpitenterprises.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('ArpitenterprisesMSP.admin', 'ArpitenterprisesMSP.peer', 'ArpitenterprisesMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('ArpitenterprisesMSP.admin', 'ArpitenterprisesMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('ArpitenterprisesMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('ArpitenterprisesMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.arpitenterprises.internal
+        Port: 7051
+
+
+  - &Testorg123MSP
+    Name: Testorg123MSP
+    ID: Testorg123MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/testorg123.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Testorg123MSP.admin', 'Testorg123MSP.peer', 'Testorg123MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Testorg123MSP.admin', 'Testorg123MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Testorg123MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Testorg123MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.testorg123.internal
+        Port: 7051
+
+
+  - &Test123MSP
+    Name: Test123MSP
+    ID: Test123MSP
+    MSPDir: /home/abhishekkothiya/Desktop/html/Learning/TLG_Fabric/rgl-fabric-network/network/crypto-material/peerOrganizations/test123.internal/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Test123MSP.admin', 'Test123MSP.peer', 'Test123MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Test123MSP.admin', 'Test123MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Test123MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Test123MSP.peer')"
+    AnchorPeers:
+      - Host: peer0.test123.internal
+        Port: 7051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+# ─── APPLICATION DEFAULTS ─────────────────────────────
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+# ─── ORDERER DEFAULTS ─────────────────────────────────
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft          # Raft consensus use karenge
+  Addresses:
+    - orderer0.rgl-network.internal:7050
+    - orderer1.rgl-network.internal:7050
+    - orderer2.rgl-network.internal:7050
+  EtcdRaft:
+    Consenters:
+      - Host: orderer0.rgl-network.internal
+        Port: 7050
+        ClientTLSCert: ../crypto-material/ordererOrganizations/rgl-network.internal/orderers/orderer0.rgl-network.internal/tls/server.crt
+        ServerTLSCert: ../crypto-material/ordererOrganizations/rgl-network.internal/orderers/orderer0.rgl-network.internal/tls/server.crt
+      - Host: orderer1.rgl-network.internal
+        Port: 7050
+        ClientTLSCert: ../crypto-material/ordererOrganizations/rgl-network.internal/orderers/orderer1.rgl-network.internal/tls/server.crt
+        ServerTLSCert: ../crypto-material/ordererOrganizations/rgl-network.internal/orderers/orderer1.rgl-network.internal/tls/server.crt
+      - Host: orderer2.rgl-network.internal
+        Port: 7050
+        ClientTLSCert: ../crypto-material/ordererOrganizations/rgl-network.internal/orderers/orderer2.rgl-network.internal/tls/server.crt
+        ServerTLSCert: ../crypto-material/ordererOrganizations/rgl-network.internal/orderers/orderer2.rgl-network.internal/tls/server.crt
+  BatchTimeout: 2s               # 2 sec baad block seal hoga
+  BatchSize:
+    MaxMessageCount: 10          # Max 10 transactions per block
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+# ─── CHANNEL DEFAULTS ─────────────────────────────────
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+# ─── PROFILES ─────────────────────────────────────────
+# Profiles = templates for different types of channels/genesis blocks
+Profiles:
+
+  # Genesis block profile (Orderer channel)
+  RGLOrdererGenesis:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortiums:
+      RGLConsortium:
+        Organizations:
+          - *RGLOrg
+
+  # Application channel profile (Buyer channels ke liye base)
+  # Note: BuyerOrg runtime pe dynamically add ki jaayegi
+  RGLBuyerChannel:
+    <<: *ChannelDefaults
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+      # Buyer org runtime pe channel update se add hoga
+  # Channel profile for RGL + Buyer1MSP
+
+
+  ch-rgl-buyer2:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *Buyer2MSP
+
+  ch-rgl-newbuyer:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *NewbuyerMSP
+
+  ch-rgl-testbuyer:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *TestbuyerMSP
+
+  ch-rgl-machinegunseller:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *MachinegunsellerMSP
+
+  ch-rgl-hellobuyer:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *HellobuyerMSP
+
+  ch-rgl-newakgundealer:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *NewakgundealerMSP
+
+  ch-rgl-tlg:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *TlgMSP
+
+  ch-rgl-buyer1:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *Buyer1MSP
+
+  ch-rgl-mahindracorp:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *MahindracorpMSP
+
+  ch-rgl-helloworld:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *HelloworldMSP
+
+  ch-rgl-democlient:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *DemoclientMSP
+
+  ch-rgl-c21estate:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *C21estateMSP
+
+  ch-rgl-nike:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *NikeMSP
+
+  ch-rgl-addidas:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *AddidasMSP
+
+  ch-rgl-fabricdashboard:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *FabricdashboardMSP
+
+  ch-rgl-rglgunseller:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *RglgunsellerMSP
+
+  ch-rgl-visheshgunseller:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *VisheshgunsellerMSP
+
+  ch-rgl-sujalenterprises:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *SujalenterprisesMSP
+
+  ch-rgl-arpitenterprises:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *ArpitenterprisesMSP
+
+  ch-rgl-testorg123:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *Testorg123MSP
+
+  ch-rgl-test123:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortium: RGLConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *RGLOrg
+        - *Test123MSP
+

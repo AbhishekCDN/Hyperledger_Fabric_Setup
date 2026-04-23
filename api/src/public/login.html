@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FabricNet — Admin Login</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080c14; --surface:#0d1422; --border:#1e2d45; --border2:#243452;
+    --accent:#00d4ff; --green:#00ff88; --green2:#00b860;
+    --red:#ff3860; --text:#e2eaf5; --text2:#7a92b3; --text3:#3d5475;
+    --glow:0 0 24px rgba(0,212,255,0.2);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  body::before{content:'';position:fixed;inset:0;
+    background-image:linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px);
+    background-size:48px 48px;pointer-events:none;}
+  .blob{position:fixed;top:-150px;left:-150px;width:500px;height:500px;
+    background:radial-gradient(circle,rgba(0,212,255,0.07) 0%,transparent 70%);pointer-events:none;}
+  .blob2{position:fixed;bottom:-150px;right:-100px;width:400px;height:400px;
+    background:radial-gradient(circle,rgba(0,255,136,0.06) 0%,transparent 70%);pointer-events:none;}
+
+  .card{position:relative;z-index:1;background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;width:100%;max-width:420px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,0.5);animation:fadeUp 0.4s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  .card-top{padding:36px 32px 28px;text-align:center;border-bottom:1px solid var(--border);}
+  .logo{width:52px;height:52px;background:linear-gradient(135deg,var(--accent),#0090cc);
+    border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:26px;margin:0 auto 16px;box-shadow:var(--glow);}
+  .title{font-size:22px;font-weight:800;margin-bottom:4px;}
+  .title span{color:var(--accent);}
+  .subtitle{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;letter-spacing:2px;}
+
+  .form{padding:28px 32px;}
+  .form-group{margin-bottom:18px;}
+  .label{font-size:12px;font-weight:700;letter-spacing:0.4px;margin-bottom:8px;display:block;}
+  .input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;
+    padding:12px 16px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;
+    outline:none;transition:all 0.2s;}
+  .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.08);}
+  .input::placeholder{color:var(--text3);}
+
+  .btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),#0090cc);
+    color:#000;border:none;border-radius:9px;font-family:'Syne',sans-serif;
+    font-size:14px;font-weight:800;cursor:pointer;transition:all 0.2s;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:var(--glow);margin-top:6px;}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(0,212,255,0.4);}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+  .error-box{background:rgba(255,56,96,0.08);border:1px solid rgba(255,56,96,0.25);
+    border-radius:8px;padding:10px 14px;font-size:12px;color:var(--red);
+    font-family:'JetBrains Mono',monospace;margin-bottom:16px;display:none;}
+  .error-box.show{display:block;}
+
+  .footer{padding:16px 32px;border-top:1px solid var(--border);text-align:center;
+    font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+  .footer span{color:var(--green);}
+
+  .spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,0.2);
+    border-top-color:#000;border-radius:50%;animation:spin 0.7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="blob"></div><div class="blob2"></div>
+<div class="card">
+  <div class="card-top">
+    <div class="logo">⬡</div>
+    <div class="title">Fabric<span>Net</span></div>
+    <div class="subtitle">ADMIN CONSOLE · RGL NETWORK</div>
+  </div>
+  <div class="form">
+    <div class="error-box" id="errBox"></div>
+    <div class="form-group">
+      <label class="label">Username</label>
+      <input class="input" id="username" placeholder="admin" value="admin">
+    </div>
+    <div class="form-group">
+      <label class="label">Password</label>
+      <input class="input" id="password" type="password" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter') login()">
+    </div>
+    <button class="btn" id="loginBtn" onclick="login()">
+      <span id="btnText">Login</span>
+    </button>
+  </div>
+  <div class="footer">Default → admin / <span>admin123</span></div>
+</div>
+<script>
+  // Agar already logged in hai toh redirect
+  if (localStorage.getItem('fab_token')) window.location = '/dashboard.html';
+
+  async function login() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errBox   = document.getElementById('errBox');
+    const btn      = document.getElementById('loginBtn');
+
+    if (!username || !password) return showErr('Username aur password dono chahiye');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+    errBox.classList.remove('show');
+
+    try {
+      const res  = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Login failed');
+
+      localStorage.setItem('fab_token', data.token);
+      localStorage.setItem('fab_user',  data.username);
+      window.location = '/dashboard.html';
+    } catch (err) {
+      showErr(err.message);
+      btn.disabled = false;
+      btn.innerHTML = '<span id="btnText">Login</span>';
+    }
+  }
+
+  function showErr(msg) {
+    const b = document.getElementById('errBox');
+    b.textContent = msg;
+    b.classList.add('show');
+  }
+</script>
+</body>
+</html>

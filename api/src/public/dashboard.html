@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — FabricNet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--surface:#0d1422;--surface2:#111827;--border:#1e2d45;--border2:#243452;
+  --accent:#00d4ff;--green:#00ff88;--orange:#ff8c00;--red:#ff3860;--purple:#a855f7;
+  --text:#e2eaf5;--text2:#7a92b3;--text3:#3d5475;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,212,255,0.02) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,212,255,0.02) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0;}
+.page-title{font-size:24px;font-weight:800;margin-bottom:4px;}
+.page-title span{color:var(--accent);}
+.page-sub{font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:28px;}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.stat-icon{font-size:22px;margin-bottom:10px;}
+.stat-val{font-size:32px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.stat-label{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
+.stat-card.blue .stat-val{color:var(--accent);}
+.stat-card.green .stat-val{color:var(--green);}
+.stat-card.orange .stat-val{color:var(--orange);}
+.stat-card.purple .stat-val{color:var(--purple);}
+/* TABLE */
+.section-title{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.card-body{padding:20px;}
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--border);}
+th{padding:10px 14px;font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;
+  text-align:left;text-transform:uppercase;letter-spacing:1px;font-weight:500;}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid rgba(30,45,69,0.4);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.01);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-family:'JetBrains Mono',monospace;}
+.badge-green{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.2);}
+.badge-blue{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+.empty{padding:40px;text-align:center;color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:13px;}
+</style>
+<script src="/_nav.js"></script>
+</head>
+<body>
+<script>requireAuth(); document.write('<style>'+NAV_CSS+'</style>'); document.write('<div class="layout">'); document.write(navHTML('Dashboard'));</script>
+<div class="main-content">
+  <div class="page-title">Network <span>Dashboard</span></div>
+  <div class="page-sub">RGL Fabric Network — live stats</div>
+
+  <div class="stats-grid">
+    <div class="stat-card blue"><div class="stat-icon">⬡</div><div class="stat-val" id="s-orgs">—</div><div class="stat-label">Organizations</div></div>
+    <div class="stat-card green"><div class="stat-icon">📡</div><div class="stat-val" id="s-channels">—</div><div class="stat-label">Channels</div></div>
+    <div class="stat-card orange"><div class="stat-icon">👤</div><div class="stat-val" id="s-users">—</div><div class="stat-label">Identities</div></div>
+    <div class="stat-card purple"><div class="stat-icon">⟳</div><div class="stat-val" id="s-cc">—</div><div class="stat-label">Chaincodes</div></div>
+  </div>
+
+  <div class="section-title">⬡ Recently Enrolled Orgs</div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Org ID</th><th>Name</th><th>Channel</th><th>Status</th><th>Enrolled</th></tr></thead>
+      <tbody id="recentTable"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<script>
+async function loadDashboard() {
+  const data = await apiFetch('/api/admin/dashboard');
+  if (!data || !data.success) return;
+  document.getElementById('s-orgs').textContent     = data.stats.orgs;
+  document.getElementById('s-channels').textContent = data.stats.channels;
+  document.getElementById('s-users').textContent    = data.stats.users;
+  document.getElementById('s-cc').textContent       = data.stats.chaincodes;
+
+  const tbody = document.getElementById('recentTable');
+  if (!data.recentOrgs.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Koi org enrolled nahi hai abhi</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.recentOrgs.map(o => `
+    <tr>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--accent)">${o.buyer_id}</td>
+      <td>${o.buyer_name}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--text2)">${o.channel || '—'}</td>
+      <td><span class="badge badge-green">● ${o.status}</span></td>
+      <td style="color:var(--text3);font-size:12px;font-family:'JetBrains Mono',monospace">${new Date(o.enrolled).toLocaleDateString()}</td>
+    </tr>`).join('');
+}
+loadDashboard();
+</script>
+</body>
+</html>

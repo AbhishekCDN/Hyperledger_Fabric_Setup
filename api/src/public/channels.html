@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channels — FabricNet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--surface:#0d1422;--surface2:#111827;--border:#1e2d45;--border2:#243452;
+  --accent:#00d4ff;--green:#00ff88;--green2:#00b860;--red:#ff3860;--orange:#ff8c00;--purple:#a855f7;
+  --text:#e2eaf5;--text2:#7a92b3;--text3:#3d5475;
+  --glow:0 0 24px rgba(0,212,255,0.2);--glow-green:0 0 24px rgba(0,255,136,0.2);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,212,255,0.02) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,212,255,0.02) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;}
+
+.page-title{font-size:24px;font-weight:800;margin-bottom:4px;}
+.page-title span{color:var(--accent);}
+.page-sub{font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:24px;}
+.top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+
+/* BUTTON */
+.btn{padding:10px 20px;border-radius:9px;border:none;cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:800;transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:7px;}
+.btn-accent{background:linear-gradient(135deg,var(--accent),#0090cc);color:#000;box-shadow:var(--glow);}
+.btn-accent:hover{transform:translateY(-1px);}
+.btn-accent:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);}
+.btn-sm{padding:6px 14px;font-size:12px;}
+.btn-purple{background:rgba(168,85,247,0.12);color:var(--purple);border:1px solid rgba(168,85,247,0.25);}
+.btn-purple:hover{background:rgba(168,85,247,0.2);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:800;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-body{padding:20px;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--border);}
+th{padding:10px 16px;font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;
+  text-align:left;text-transform:uppercase;letter-spacing:1px;font-weight:500;}
+td{padding:14px 16px;font-size:13px;border-bottom:1px solid rgba(30,45,69,0.4);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.01);}
+.empty{padding:48px;text-align:center;color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:13px;}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;
+  font-size:10px;font-family:'JetBrains Mono',monospace;}
+.badge-green{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.2);}
+.badge-blue{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+.badge-purple{background:rgba(168,85,247,0.1);color:var(--purple);border:1px solid rgba(168,85,247,0.2);}
+
+/* MEMBER CHIPS */
+.member-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{padding:3px 9px;border-radius:6px;font-size:10px;font-family:'JetBrains Mono',monospace;
+  background:rgba(0,212,255,0.08);color:var(--accent);border:1px solid rgba(0,212,255,0.15);}
+.chip.rgl{background:rgba(0,255,136,0.08);color:var(--green);border-color:rgba(0,255,136,0.15);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);
+  z-index:1000;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;
+  width:520px;max-width:95vw;box-shadow:0 24px 60px rgba(0,0,0,0.6);animation:modalIn 0.2s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(0.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:16px;font-weight:800;}
+.modal-close{width:28px;height:28px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:14px;color:var(--text2);}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:22px;}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+
+/* FORM */
+.form-group{margin-bottom:18px;}
+.form-group:last-child{margin-bottom:0;}
+.label{font-size:12px;font-weight:700;letter-spacing:0.4px;margin-bottom:8px;display:block;}
+.input,.select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;
+  padding:11px 15px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;transition:all 0.2s;}
+.input:focus,.select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.08);}
+.input::placeholder{color:var(--text3);}
+.select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%237a92b3' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:11px;cursor:pointer;}
+.hint{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:5px;}
+
+/* TERMINAL */
+.terminal-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;display:none;margin-top:16px;}
+.terminal-wrap.show{display:block;}
+.term-head{background:var(--surface2);padding:9px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);}
+.dot-r{width:10px;height:10px;border-radius:50%;background:#ff5f57;}
+.dot-y{width:10px;height:10px;border-radius:50%;background:#febc2e;}
+.dot-g{width:10px;height:10px;border-radius:50%;background:#28c840;}
+.terminal{background:#050810;font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:12px 14px;max-height:180px;overflow-y:auto;line-height:2;}
+.log-line{display:flex;gap:8px;}
+.lt{color:#2d4a6e;min-width:60px;flex-shrink:0;}
+.ltag{min-width:52px;font-weight:700;flex-shrink:0;}
+.ltag.INFO{color:var(--accent)}.ltag.OK{color:var(--green)}.ltag.ERR{color:var(--red)}.ltag.CMD{color:var(--orange)}
+.lmsg{color:#8aa8c8;}.lmsg.hl{color:var(--text);font-weight:700;}
+.prog-wrap{padding:10px 14px;border-top:1px solid var(--border);background:var(--surface2);}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;font-family:'JetBrains Mono',monospace;margin-bottom:5px;color:var(--text2);}
+.prog-pct{color:var(--accent);font-weight:700;}
+.prog-track{background:var(--border);border-radius:3px;height:4px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:3px;transition:width 0.5s;}
+
+/* SUCCESS BOX */
+.success-box{background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);border-radius:12px;
+  padding:22px;text-align:center;display:none;margin-top:16px;}
+.success-box.show{display:block;animation:popIn 0.35s ease;}
+@keyframes popIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.result-rows{text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:14px 0;}
+.rr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(30,45,69,0.5);font-size:11px;font-family:'JetBrains Mono',monospace;}
+.rr:last-child{border-bottom:none;}
+.rk{color:var(--text3)}.rv{color:var(--green);font-weight:700;}
+
+/* SPINNER */
+.spinner{width:14px;height:14px;border:2px solid rgba(0,0,0,0.2);border-top-color:#000;
+  border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;
+  display:flex;align-items:center;gap:10px;min-width:260px;box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  animation:toastIn 0.3s ease;}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.toast.success{border-left:3px solid var(--green);}
+.toast.error{border-left:3px solid var(--red);}
+.toast-msg{font-size:12px;font-weight:700;}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#243452;border-radius:2px}
+</style>
+<script src="/_nav.js"></script>
+</head>
+<body>
+<script>
+  requireAuth();
+  document.write('<style>'+NAV_CSS+'</style>');
+  document.write('<div class="layout">');
+  document.write(navHTML('Channels'));
+</script>
+
+<div class="main-content">
+  <div class="page-title">Channel <span>Management</span></div>
+  <div class="page-sub">Existing channels · members · org add karo</div>
+
+  <div class="top-row">
+    <input class="input" id="search" placeholder="🔍  Search channels..."
+      style="width:240px;" oninput="filterChannels()">
+    <button class="btn btn-accent" onclick="openModal('addOrgModal')">
+      ＋ Add Org to Channel
+    </button>
+  </div>
+
+  <!-- CHANNELS TABLE -->
+  <div class="card">
+    <div class="card-header">
+      <span>📡 Active Channels</span>
+      <span id="channelCount" style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;">loading...</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Channel Name</th>
+          <th>Members</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="channelTable">
+        <tr><td colspan="5" class="empty">Loading channels...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── ADD ORG MODAL ───────────────────────────────────────── -->
+<div class="modal-overlay" id="addOrgModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⬡ Add Org to Channel</div>
+      <div class="modal-close" onclick="closeModal('addOrgModal')">✕</div>
+    </div>
+    <div class="modal-body">
+
+      <div class="form-group">
+        <label class="label">Channel <span style="color:var(--red)">*</span></label>
+        <select class="select" id="m-channel" onchange="onModalChange()">
+          <option value="">— Select channel —</option>
+        </select>
+        <div class="hint">Existing channel jisme org add karni hai</div>
+      </div>
+
+      <div class="form-group">
+        <label class="label">Buyer / Org to Add <span style="color:var(--red)">*</span></label>
+        <select class="select" id="m-org" onchange="onModalChange()">
+          <option value="">— Select buyer —</option>
+        </select>
+        <div class="hint">Ye buyer already onboarded hona chahiye</div>
+      </div>
+
+      <!-- Preview row -->
+      <div id="previewRow" style="display:none;background:var(--bg);border:1px solid var(--border);
+        border-radius:8px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:2;">
+        <div style="color:var(--text3)">Preview:</div>
+        <div>channel &nbsp;<span style="color:var(--accent)" id="prev-ch">—</span></div>
+        <div>new org &nbsp;<span style="color:var(--green)" id="prev-org">—</span></div>
+        <div>msp &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--purple)" id="prev-msp">—</span></div>
+        <div>api &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--text2)">POST /api/buyers/add-to-channel</span></div>
+      </div>
+
+      <!-- Terminal (shows after submit) -->
+      <div class="terminal-wrap" id="m-termWrap">
+        <div class="term-head">
+          <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+          <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text3);margin-left:6px">execution log</span>
+          <span id="m-runTag" style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--orange);display:none">● RUNNING</span>
+          <span id="m-doneTag" style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--green);display:none">✓ DONE</span>
+        </div>
+        <div class="terminal" id="m-terminal"></div>
+        <div class="prog-wrap">
+          <div class="prog-row"><span>Progress</span><span class="prog-pct" id="m-pct">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="m-progBar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div class="success-box" id="m-successBox">
+        <div style="font-size:32px;margin-bottom:8px">✅</div>
+        <div style="font-size:16px;font-weight:800;color:var(--green);margin-bottom:4px">Done!</div>
+        <div style="font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:12px" id="m-sSub"></div>
+        <div class="result-rows">
+          <div class="rr"><span class="rk">channel</span><span class="rv" id="m-r-ch">—</span></div>
+          <div class="rr"><span class="rk">new org</span><span class="rv" id="m-r-org">—</span></div>
+          <div class="rr"><span class="rk">tls certs</span><span class="rv">fixed ✓</span></div>
+          <div class="rr"><span class="rk">peer joined</span><span class="rv">yes ✓</span></div>
+          <div class="rr"><span class="rk">chaincode</span><span class="rv">upgraded ✓</span></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn btn-ghost btn-sm" onclick="resetModal()">+ Add Another</button>
+          <button class="btn btn-ghost btn-sm" onclick="closeModal('addOrgModal');loadChannels()">Refresh List</button>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer" id="m-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('addOrgModal')">Cancel</button>
+      <button class="btn btn-accent btn-sm" id="m-submitBtn" onclick="submitAddOrg()" disabled>
+        <span id="m-btnTxt">Select channel + org</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+let allChannels = [];
+let allBuyers   = [];
+
+// ── Pad helper ─────────────────────────────────────────────
+function pad(n){return String(n).padStart(2,'0');}
+
+// ── Terminal log ───────────────────────────────────────────
+function mlog(tag, msg, hl=false){
+  const now=new Date();
+  const ts=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const d=document.createElement('div'); d.className='log-line';
+  d.innerHTML=`<span class="lt">${ts}</span><span class="ltag ${tag}">[${tag}]</span><span class="lmsg ${hl?'hl':''}">${msg}</span>`;
+  document.getElementById('m-terminal').appendChild(d);
+  document.getElementById('m-terminal').scrollTop=9999;
+}
+
+function setP(p){
+  document.getElementById('m-progBar').style.width=p+'%';
+  document.getElementById('m-pct').textContent=p+'%';
+}
+
+// ── Toast ──────────────────────────────────────────────────
+function toast(msg, type='success'){
+  const wrap=document.getElementById('toastWrap');
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${icons[type]||'ℹ️'}</span><span class="toast-msg">${msg}</span>`;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},3000);
+}
+
+// ── Modal helpers ──────────────────────────────────────────
+function openModal(id){document.getElementById(id)?.classList.add('open');}
+function closeModal(id){document.getElementById(id)?.classList.remove('open');}
+document.addEventListener('click', e=>{
+  if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
+});
+
+// ── Load channels from API ─────────────────────────────────
+async function loadChannels(){
+  document.getElementById('channelTable').innerHTML=
+    '<tr><td colspan="5" class="empty">Loading...</td></tr>';
+
+  const data = await apiFetch('/api/channels');
+  if(!data || !data.success){
+    document.getElementById('channelTable').innerHTML=
+      '<tr><td colspan="5" class="empty">Failed to load channels</td></tr>';
+    return;
+  }
+
+  allChannels = data.data || data.channels || [];
+  document.getElementById('channelCount').textContent=`${allChannels.length} channels`;
+  renderChannels(allChannels);
+
+  // Populate modal channel select
+  const sel=document.getElementById('m-channel');
+  sel.innerHTML='<option value="">— Select channel —</option>';
+  allChannels.forEach(ch=>{
+    const o=document.createElement('option');
+    o.value=ch.name; o.textContent=ch.name;
+    sel.appendChild(o);
+  });
+}
+
+// ── Load buyers list ───────────────────────────────────────
+async function loadBuyers(){
+  const data = await apiFetch('/api/buyers');
+  if(!data || !data.success) return;
+  allBuyers = data.data || data.buyers || [];
+
+  const sel=document.getElementById('m-org');
+  sel.innerHTML='<option value="">— Select buyer —</option>';
+  allBuyers.forEach(b=>{
+    const o=document.createElement('option');
+    o.value =  b.buyer_id ;
+    o.textContent=`${b.buyer_id}`;
+    sel.appendChild(o);
+  });
+}
+
+// ── Render channels table ──────────────────────────────────
+function renderChannels(channels){
+  const tbody=document.getElementById('channelTable');
+  if(!channels.length){
+    tbody.innerHTML='<tr><td colspan="5" class="empty">Koi channel nahi hai abhi</td></tr>';
+    return;
+  }
+  tbody.innerHTML=channels.map((ch,i)=>`
+    <tr>
+      <td style="color:var(--text3);font-family:'JetBrains Mono',monospace">${i+1}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:700">${ch.name}</td>
+      <td>
+        <div class="member-chips">
+          ${(ch.members||['RGLMSP']).map(m=>`
+            <span class="chip ${m==='RGLMSP'?'rgl':''}">${m}</span>
+          `).join('')}
+        </div>
+      </td>
+      <td><span class="badge badge-green">● active</span></td>
+      <td>
+        <button class="btn btn-purple btn-sm"
+          onclick="prefillModal('${ch.name}')">
+          ＋ Add Org
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+// ── Filter channels ────────────────────────────────────────
+function filterChannels(){
+  const q=document.getElementById('search').value.toLowerCase();
+  renderChannels(allChannels.filter(ch=>ch.name.toLowerCase().includes(q)));
+}
+
+// ── Prefill modal from table row ───────────────────────────
+function prefillModal(channelName){
+  document.getElementById('m-channel').value=channelName;
+  onModalChange();
+  openModal('addOrgModal');
+}
+
+// ── Modal select change ────────────────────────────────────
+function onModalChange(){
+  const ch  = document.getElementById('m-channel').value;
+  const org = document.getElementById('m-org').value;
+
+  if(ch && org){
+    const msp = org.charAt(0).toUpperCase()+org.slice(1)+'MSP';
+    document.getElementById('prev-ch').textContent  = ch;
+    document.getElementById('prev-org').textContent = org;
+    document.getElementById('prev-msp').textContent = msp;
+    document.getElementById('previewRow').style.display='block';
+    document.getElementById('m-submitBtn').disabled=false;
+    document.getElementById('m-btnTxt').textContent=`Add ${msp} to channel`;
+  } else {
+    document.getElementById('previewRow').style.display='none';
+    document.getElementById('m-submitBtn').disabled=true;
+    document.getElementById('m-btnTxt').textContent='Select channel + org';
+  }
+}
+
+// ── Submit add org ─────────────────────────────────────────
+async function submitAddOrg(){
+  const channelName =  await document.getElementById('m-channel').value;
+  console.log("channelName----------",await document.getElementById('m-org'));
+  const buyerId     = document.getElementById('m-org').value;
+  console.log("buyerId...",buyerId)
+  if(!channelName || !buyerId) return;
+
+  const msp = buyerId.charAt(0).toUpperCase()+buyerId.slice(1)+'MSP';
+
+  // Show terminal
+  document.getElementById('m-termWrap').classList.add('show');
+  document.getElementById('m-terminal').innerHTML='';
+  document.getElementById('m-successBox').classList.remove('show');
+  document.getElementById('m-runTag').style.display='inline';
+  document.getElementById('m-doneTag').style.display='none';
+  document.getElementById('m-footer').style.display='none';
+  setP(0);
+
+  const btn=document.getElementById('m-submitBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span>';
+
+  try{
+    mlog('INFO', `Adding ${msp} to ${channelName}...`);
+    mlog('CMD',  `POST /api/buyers/add-to-channel`);
+    setP(15);
+
+    mlog('INFO', 'Step 1/5 — Updating channel config...');
+    setP(30);
+
+    const res = await apiFetch('/api/buyers/add-to-channel', {
+      method: 'POST',
+      body: JSON.stringify({channelName, buyerId})
+    });
+
+    setP(60);
+
+    if(!res || !res.success) throw new Error(res?.error || 'API failed');
+
+    mlog('OK', 'Channel config updated ✓'); setP(70);
+    mlog('OK', 'TLS certs fixed ✓');        setP(80);
+    mlog('OK', 'Peer joined channel ✓');    setP(88);
+    mlog('OK', 'PDC collections updated ✓');setP(94);
+    mlog('OK', 'Chaincode upgraded ✓');     setP(100);
+    mlog('OK', `${msp} added successfully!`, true);
+
+    document.getElementById('m-runTag').style.display='none';
+    document.getElementById('m-doneTag').style.display='inline';
+
+    setTimeout(()=>{
+      document.getElementById('m-successBox').classList.add('show');
+      document.getElementById('m-sSub').textContent=`${buyerId} · ${channelName} · joined`;
+      document.getElementById('m-r-ch').textContent=channelName;
+      document.getElementById('m-r-org').textContent=msp;
+    }, 400);
+
+    toast(`${msp} added to ${channelName} ✓`, 'success');
+
+  } catch(err){
+    mlog('ERR', `Failed: ${err.message}`);
+    document.getElementById('m-runTag').style.display='none';
+    document.getElementById('m-footer').style.display='flex';
+    btn.disabled=false;
+    btn.innerHTML=`<span id="m-btnTxt">⟳ Retry</span>`;
+    toast(err.message, 'error');
+  }
+}
+
+// ── Reset modal ────────────────────────────────────────────
+function resetModal(){
+  document.getElementById('m-channel').value='';
+  document.getElementById('m-org').value='';
+  document.getElementById('previewRow').style.display='none';
+  document.getElementById('m-termWrap').classList.remove('show');
+  document.getElementById('m-successBox').classList.remove('show');
+  document.getElementById('m-submitBtn').disabled=true;
+  document.getElementById('m-btnTxt').textContent='Select channel + org';
+  document.getElementById('m-footer').style.display='flex';
+  document.getElementById('m-runTag').style.display='none';
+  document.getElementById('m-doneTag').style.display='none';
+  setP(0);
+}
+
+// ── Init ───────────────────────────────────────────────────
+loadChannels();
+loadBuyers();
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Users — FabricNet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--surface:#0d1422;--surface2:#111827;--border:#1e2d45;--border2:#243452;
+  --accent:#00d4ff;--green:#00ff88;--green2:#00b860;--red:#ff3860;--purple:#a855f7;--orange:#ff8c00;--yellow:#ffd700;
+  --text:#e2eaf5;--text2:#7a92b3;--text3:#3d5475;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;}
+.page-title{font-size:24px;font-weight:800;margin-bottom:4px;}.page-title span{color:var(--accent);}
+.page-sub{font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:24px;}
+.top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;}
+.btn{padding:10px 18px;border-radius:9px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;transition:all 0.2s;display:inline-flex;align-items:center;gap:7px;}
+.btn-accent{background:linear-gradient(135deg,var(--accent),#0090cc);color:#000;}
+.btn-accent:hover{transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);}
+.btn-danger{background:rgba(255,56,96,0.1);color:var(--red);border:1px solid rgba(255,56,96,0.2);padding:6px 12px;font-size:12px;}
+.btn-danger:hover{background:rgba(255,56,96,0.2);}
+.btn-green{background:linear-gradient(135deg,var(--green),var(--green2));color:#000;width:100%;justify-content:center;}
+.btn-green:hover{transform:translateY(-1px);}
+.btn-green:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:none;align-items:center;justify-content:center;padding:24px;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:480px;overflow:hidden;animation:popIn 0.3s ease;}
+@keyframes popIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:15px;font-weight:800;}
+.close-btn{background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;line-height:1;padding:0 4px;}
+.modal-body{padding:22px;display:flex;flex-direction:column;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:7px;}
+.label{font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;}
+.req{color:var(--red);}
+.hint{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;transition:all 0.2s;}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.08);}
+.input::placeholder{color:var(--text3);}
+.select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;cursor:pointer;}
+.select:focus{border-color:var(--accent);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+/* Terminal in modal */
+.modal-term-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;display:none;}
+.modal-term-wrap.show{display:block;}
+.term-head{background:var(--surface2);padding:7px 12px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--border);}
+.dot{width:9px;height:9px;border-radius:50%;}
+.terminal{background:#050810;font-family:'JetBrains Mono',monospace;font-size:11px;padding:10px 12px;max-height:140px;overflow-y:auto;line-height:1.9;}
+.log-line{display:flex;gap:7px;}
+.lt{color:#2d4a6e;min-width:56px;flex-shrink:0;}
+.ltag{min-width:48px;font-weight:700;flex-shrink:0;}
+.ltag.INFO{color:var(--accent)}.ltag.OK{color:var(--green)}.ltag.ERR{color:var(--red)}.ltag.CMD{color:var(--yellow)}
+.lmsg{color:#8aa8c8;}.lmsg.hl{color:var(--text);font-weight:700;}
+/* modal error */
+.modal-err{font-size:12px;color:var(--red);font-family:'JetBrains Mono',monospace;background:rgba(255,56,96,0.07);border:1px solid rgba(255,56,96,0.2);border-radius:7px;padding:9px 12px;display:none;}
+.modal-err.show{display:block;}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;}
+/* Table */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--border);}
+th{padding:11px 16px;font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-align:left;text-transform:uppercase;letter-spacing:1px;font-weight:500;}
+td{padding:13px 16px;font-size:13px;border-bottom:1px solid rgba(30,45,69,0.4);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.01);}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-family:'JetBrains Mono',monospace;}
+.badge-admin{background:rgba(168,85,247,0.1);color:var(--purple);border:1px solid rgba(168,85,247,0.2);}
+.badge-client{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+.badge-green{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.2);}
+.empty{padding:48px;text-align:center;color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:13px;}
+.search{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;width:220px;transition:all 0.2s;}
+.search:focus{border-color:var(--accent);}.search::placeholder{color:var(--text3);}
+.info-box{background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.15);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;line-height:1.7;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid rgba(0,255,136,0.3);border-left:3px solid var(--green);border-radius:10px;padding:12px 18px;display:none;font-size:13px;z-index:999;}
+.toast.err{border-color:rgba(255,56,96,0.3);border-left-color:var(--red);}
+.spinner{width:15px;height:15px;border:2px solid rgba(0,0,0,0.2);border-top-color:#000;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#243452;border-radius:2px}
+</style>
+<script src="/_nav.js"></script>
+</head>
+<body>
+<script>requireAuth();document.write('<style>'+NAV_CSS+'</style>');document.write('<div class="layout">');document.write(navHTML('Users'));</script>
+<div class="main-content">
+  <div class="page-title">Identities & <span>Users</span></div>
+  <div class="page-sub">Registered on Intermediate CA of each org</div>
+  <div class="top-row">
+    <input class="search" id="search" placeholder="🔍  Search users..." oninput="filterTable()">
+    <button class="btn btn-accent" onclick="openModal()">+ Register User</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>#</th><th>Identity</th><th>Org (buyerId)</th><th>MSP ID</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody id="userTable"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">👤 Register New User</div>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="info-box">
+        ℹ User will be registered on the org's <strong>Intermediate CA</strong>.<br>
+        Identity format: <strong>username@buyerId.internal</strong>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <div class="label">Username <span class="req">*</span></div>
+          <input class="input" id="userId" placeholder="e.g. user2">
+          <div class="hint">Just the name, @domain auto-added</div>
+        </div>
+        <div class="form-group">
+          <div class="label">Buyer / Org ID <span class="req">*</span></div>
+          <input class="input" id="buyerId" placeholder="e.g. buyer1, ak47">
+          <div class="hint">Must be an enrolled org</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <div class="label">Role</div>
+          <select class="select" id="role">
+            <option value="client">client</option>
+            <option value="admin">admin</option>
+            <option value="peer">peer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="label">MSP ID <span style="color:var(--text3);font-weight:400;font-size:10px">(optional)</span></div>
+          <input class="input" id="mspId" placeholder="auto: Buyer1MSP">
+          <div class="hint">Leave blank = auto from buyerId</div>
+        </div>
+      </div>
+
+      <!-- Terminal log inside modal -->
+      <div class="modal-term-wrap" id="modalTermWrap">
+        <div class="term-head">
+          <div class="dot" style="background:#ff5f57"></div>
+          <div class="dot" style="background:#febc2e"></div>
+          <div class="dot" style="background:#28c840"></div>
+          <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);margin-left:6px">interca log</span>
+          <span id="modalRunTag" style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--orange);display:none">● RUNNING</span>
+          <span id="modalDoneTag" style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--green);display:none">✓ DONE</span>
+        </div>
+        <div class="terminal" id="modalTerminal"></div>
+      </div>
+
+      <div class="modal-err" id="modalErr"></div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()" style="flex:1" id="cancelBtn">Cancel</button>
+      <button class="btn btn-green" id="saveBtn" onclick="saveUser()" style="flex:2">
+        <span id="saveTxt">Register on Intermediate CA</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allUsers = [];
+
+// ── Load users from DB ────────────────────────────────────────
+async function loadUsers(){
+  const data = await apiFetch('/api/identities');
+  if(!data || !data.success){ showToast('Load failed','err'); return; }
+  allUsers = data.users || [];
+  renderTable(allUsers);
+}
+
+function renderTable(users){
+  const tbody = document.getElementById('userTable');
+  if(!users.length){
+    tbody.innerHTML=`<tr><td colspan="8" class="empty">Koi user registered nahi hai.<br>+ Register User se add karo.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = users.map((u,i)=>`
+    <tr>
+      <td style="color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:12px">${i+1}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:700;font-size:12px">${u.user_id}</td>
+      <td style="font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace">${u.org_id||'—'}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--text2);font-size:12px">${u.msp_id||'—'}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-admin':'badge-client'}">${u.role||'client'}</span></td>
+      <td><span class="badge badge-green">● ${u.status||'active'}</span></td>
+      <td style="color:var(--text3);font-size:11px;font-family:'JetBrains Mono',monospace">${new Date(u.created).toLocaleDateString('en-IN')}</td>
+      <td><button class="btn btn-danger" onclick="deleteUser(${u.id},'${u.user_id}')">✕</button></td>
+    </tr>`).join('');
+}
+
+function filterTable(){
+  const q = document.getElementById('search').value.toLowerCase();
+  renderTable(allUsers.filter(u=>
+    (u.user_id||'').toLowerCase().includes(q)||(u.org_id||'').toLowerCase().includes(q)
+  ));
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+function openModal(){
+  document.getElementById('modalOverlay').classList.add('show');
+  document.getElementById('modalErr').classList.remove('show');
+  document.getElementById('modalTermWrap').classList.remove('show');
+  document.getElementById('modalRunTag').style.display='none';
+  document.getElementById('modalDoneTag').style.display='none';
+  document.getElementById('saveBtn').disabled=false;
+  document.getElementById('saveBtn').innerHTML='<span id="saveTxt">Register on Intermediate CA</span>';
+  document.getElementById('cancelBtn').disabled=false;
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.getElementById('userId').value='';
+  document.getElementById('buyerId').value='';
+  document.getElementById('mspId').value='';
+}
+
+// ── Logger ────────────────────────────────────────────────────
+function pad(n){return String(n).padStart(2,'0');}
+function mlog(tag,msg,hl=false){
+  const now=new Date();
+  const ts=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const d=document.createElement('div');d.className='log-line';
+  d.innerHTML=`<span class="lt">${ts}</span><span class="ltag ${tag}">[${tag}]</span><span class="lmsg ${hl?'hl':''}">${msg}</span>`;
+  document.getElementById('modalTerminal').appendChild(d);
+  document.getElementById('modalTerminal').scrollTop=9999;
+}
+
+// ── Save User ─────────────────────────────────────────────────
+async function saveUser(){
+  const userId  = document.getElementById('userId').value.trim();
+  const buyerId = document.getElementById('buyerId').value.trim();
+  const mspId   = document.getElementById('mspId').value.trim();
+  const role    = document.getElementById('role').value;
+  const errEl   = document.getElementById('modalErr');
+
+  if(!userId)  { errEl.textContent='Username required'; errEl.classList.add('show'); return; }
+  if(!buyerId) { errEl.textContent='Buyer ID required (e.g. buyer1, ak47)'; errEl.classList.add('show'); return; }
+  errEl.classList.remove('show');
+
+  // Show terminal
+  document.getElementById('modalTermWrap').classList.add('show');
+  document.getElementById('modalTerminal').innerHTML='';
+  document.getElementById('modalRunTag').style.display='inline';
+  document.getElementById('modalDoneTag').style.display='none';
+  document.getElementById('saveBtn').disabled=true;
+  document.getElementById('saveBtn').innerHTML='<span class="spinner"></span>';
+  document.getElementById('cancelBtn').disabled=true;
+
+  const identity = `${userId}@${buyerId}.internal`;
+  mlog('INFO', `Registering: ${identity}`);
+  mlog('INFO', `Intermediate CA: interca.${buyerId}.internal`);
+  mlog('CMD',  `POST /api/identities`);
+
+  try {
+    const data = await apiFetch('/api/identities',{
+      method:'POST',
+      body:JSON.stringify({ userId, buyerId, mspId: mspId||undefined, orgId: buyerId, role })
+    });
+
+    if(!data?.success) throw new Error(data?.error || 'Registration failed');
+
+    mlog('OK', `Registered on Intermediate CA ✓`);
+    mlog('OK', `Identity: ${data.data?.identity}`, true);
+    mlog('OK', `Secret: ${data.data?.secret}`, true);
+
+    document.getElementById('modalRunTag').style.display='none';
+    document.getElementById('modalDoneTag').style.display='inline';
+    document.getElementById('cancelBtn').disabled=false;
+    document.getElementById('saveBtn').innerHTML='✓ Done';
+
+    showToast(`${identity} registered`);
+    await loadUsers();
+
+    setTimeout(closeModal, 2000);
+
+  } catch(err) {
+    mlog('ERR', err.message);
+    document.getElementById('modalRunTag').style.display='none';
+    errEl.textContent = err.message;
+    errEl.classList.add('show');
+    document.getElementById('saveBtn').disabled=false;
+    document.getElementById('saveBtn').innerHTML='⟳ Retry';
+    document.getElementById('cancelBtn').disabled=false;
+  }
+}
+
+// ── Delete ────────────────────────────────────────────────────
+async function deleteUser(id, name){
+  if(!confirm(`"${name}" ko DB se remove karein?\n(Fabric wallet aur cert files manually delete karni hongi)`)) return;
+  const data = await apiFetch(`/api/identities/${id}`,{method:'DELETE'});
+  if(data?.success){ allUsers=allUsers.filter(u=>u.id!==id); renderTable(allUsers); showToast(`${name} removed`); }
+  else showToast('Remove failed','err');
+}
+
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast ${type}`;t.style.display='block';
+  setTimeout(()=>t.style.display='none',3500);
+}
+
+loadUsers();
+</script>
+</body>
+</html>

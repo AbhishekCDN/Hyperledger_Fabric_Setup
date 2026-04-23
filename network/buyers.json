@@ -1,0 +1,193 @@
+{
+  "buyers": [
+    {
+      "id": "buyer2",
+      "name": "Test Buyer 2",
+      "channel": "ch-rgl-buyer2",
+      "peerPort": 9051,
+      "couchPort": 7984,
+      "status": "active",
+      "createdAt": "2026-03-26T10:46:04Z",
+      "intercaPort": 8143
+    },
+    {
+      "id": "newbuyer",
+      "name": "New Test Buyer 1",
+      "channel": "ch-rgl-newbuyer",
+      "peerPort": 10051,
+      "couchPort": 8984,
+      "status": "active",
+      "createdAt": "2026-03-26T11:11:55Z"
+    },
+    {
+      "id": "testbuyer",
+      "name": "Test Buyer",
+      "channel": "ch-rgl-testbuyer",
+      "peerPort": 11051,
+      "couchPort": 9984,
+      "status": "active",
+      "createdAt": "2026-03-27T05:38:06Z"
+    },
+    {
+      "id": "hellobuyer",
+      "name": "Test Buyer version1",
+      "channel": "ch-rgl-hellobuyer",
+      "peerPort": 13051,
+      "couchPort": 11984,
+      "status": "active",
+      "createdAt": "2026-03-27T05:49:47Z"
+    },
+    {
+      "id": "machinegunseller",
+      "name": "Gun Seller version 1",
+      "channel": "ch-rgl-machinegunseller",
+      "peerPort": 14051,
+      "couchPort": 12984,
+      "caPort": 8055,
+      "status": "active",
+      "createdAt": "2026-03-27T06:05:31.513Z"
+    },
+    {
+      "id": "newakgundealer",
+      "name": "newgundealer",
+      "channel": "ch-rgl-newakgundealer",
+      "peerPort": 15051,
+      "couchPort": 13984,
+      "caPort": 8056,
+      "status": "active",
+      "createdAt": "2026-03-27T06:11:09.166Z"
+    },
+    {
+      "id": "tlg",
+      "name": "TLG Group",
+      "channel": "ch-rgl-tlg",
+      "peerPort": 16051,
+      "couchPort": 14984,
+      "caPort": 8057,
+      "status": "active",
+      "createdAt": "2026-03-27T12:23:46.482Z"
+    },
+    {
+      "id": "mahindracorp",
+      "name": "Mahindra Corp",
+      "channel": "ch-rgl-mahindracorp",
+      "peerPort": 19051,
+      "couchPort": 17984,
+      "caPort": 8059,
+      "status": "active",
+      "createdAt": "2026-03-30T06:56:30.971Z"
+    },
+    {
+      "id": "helloworld",
+      "name": "Helloworld",
+      "channel": "ch-rgl-helloworld",
+      "peerPort": 20051,
+      "couchPort": 18984,
+      "caPort": 8060,
+      "status": "active",
+      "createdAt": "2026-03-30T11:11:15.858Z"
+    },
+    {
+      "id": "democlient",
+      "name": "Demo client",
+      "channel": "ch-rgl-democlient",
+      "peerPort": 21051,
+      "couchPort": 19984,
+      "caPort": 8061,
+      "status": "active",
+      "createdAt": "2026-03-30T12:59:09.699Z"
+    },
+    {
+      "id": "c21estate",
+      "name": "C21 Estate",
+      "channel": "ch-rgl-c21estate",
+      "peerPort": 22051,
+      "couchPort": 20984,
+      "caPort": 8062,
+      "status": "active",
+      "createdAt": "2026-03-31T06:50:22.280Z"
+    },
+    {
+      "id": "nike",
+      "name": "Nike Gun Manufracturer",
+      "channel": "ch-rgl-nike",
+      "peerPort": 23051,
+      "couchPort": 21984,
+      "caPort": 8063,
+      "status": "active",
+      "createdAt": "2026-04-01T06:27:18.418Z"
+    },
+    {
+      "id": "addidas",
+      "name": "Addidas new org",
+      "channel": "ch-rgl-addidas",
+      "peerPort": 24051,
+      "couchPort": 22984,
+      "caPort": 8064,
+      "status": "active",
+      "createdAt": "2026-04-01T07:19:30.009Z"
+    },
+    {
+      "id": "fabricdashboard",
+      "name": "Testing fabric dashboard",
+      "channel": "ch-rgl-fabricdashboard",
+      "peerPort": 25051,
+      "couchPort": 23984,
+      "caPort": 8065,
+      "status": "active",
+      "createdAt": "2026-04-02T12:50:59.647Z"
+    },
+    {
+      "id": "rglgunseller",
+      "name": "For Testing Purpose",
+      "channel": "ch-rgl-rglgunseller",
+      "peerPort": 26051,
+      "couchPort": 24984,
+      "caPort": 8066,
+      "status": "active",
+      "createdAt": "2026-04-06T07:35:38.867Z"
+    },
+    {
+      "id": "visheshgunseller",
+      "name": "Vishesh Manufracturer",
+      "channel": "ch-rgl-visheshgunseller",
+      "peerPort": 27051,
+      "couchPort": 25984,
+      "caPort": 8067,
+      "status": "active",
+      "createdAt": "2026-04-08T06:49:06.030Z",
+      "icaPort": 8130,
+      "domain": "visheshgunseller.internal"
+    },
+    {
+      "id": "sujalenterprises",
+      "name": "Sujal Enterprises",
+      "channel": "ch-rgl-sujalenterprises",
+      "peerPort": 28051,
+      "couchPort": 26984,
+      "caPort": 8068,
+      "status": "active",
+      "createdAt": "2026-04-16T06:15:12.944Z"
+    },
+    {
+      "id": "arpitenterprises",
+      "name": "Arpit Enterprises",
+      "channel": "ch-rgl-arpitenterprises",
+      "peerPort": 29051,
+      "couchPort": 27984,
+      "intercaPort": 8144,
+      "status": "active",
+      "createdAt": "2026-04-20T12:44:35Z"
+    },
+    {
+      "id": "testorg123",
+      "name": "Test Org",
+      "channel": "ch-rgl-testorg123",
+      "peerPort": 30051,
+      "couchPort": 28984,
+      "intercaPort": 8145,
+      "status": "active",
+      "createdAt": "2026-04-21T06:09:40Z"
+    }
+  ]
+}

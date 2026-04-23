@@ -1,0 +1,27 @@
+# =====================================================
+# RGL Static Crypto Configuration
+# Yeh file cryptogen tool use karti hai:
+# - RGL Org ke liye certs/keys generate karna
+# - 3 Orderers ke liye certs generate karna
+# =====================================================
+
+# ORDERER ORGANIZATIONS
+OrdererOrgs:
+  - Name: Orderer
+    Domain: rgl-network.internal
+    EnableNodeOUs: true       # peer/client/admin OUs enable karo
+    Specs:
+      - Hostname: orderer0    # orderer0.rgl-network.internal
+      - Hostname: orderer1    # orderer1.rgl-network.internal
+      - Hostname: orderer2    # orderer2.rgl-network.internal
+
+# PEER ORGANIZATIONS
+PeerOrgs:
+  # RGL Organization — Network Owner
+  - Name: RGL
+    Domain: rgl.internal
+    EnableNodeOUs: true
+    Template:
+      Count: 1                # Sirf 1 peer (peer0.rgl.internal)
+    Users:
+      Count: 2                # 1 Admin + 1 Regular User (NetSuite connector ke liye)

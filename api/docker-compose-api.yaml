@@ -1,0 +1,24 @@
+services:
+  fabric-admin-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fabric-admin-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - FABRIC_PROJECT_ROOT=/fabric
+    volumes:
+      - ${FABRIC_PROJECT_ROOT}:/fabric
+      - ${FABRIC_PROJECT_ROOT}/api/wallet:/app/wallet
+      - ${FABRIC_PROJECT_ROOT}/api/fabric-admin.db:/app/fabric-admin.db
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - rgl-fabric-network
+
+networks:
+  rgl-fabric-network:
+    external: true
+    name: rgl-fabric-network

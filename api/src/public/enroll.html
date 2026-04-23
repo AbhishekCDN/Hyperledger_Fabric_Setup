@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enroll Org — FabricNet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--surface:#0d1422;--surface2:#111827;--border:#1e2d45;
+  --accent:#00d4ff;--green:#00ff88;--green2:#00b860;--red:#ff3860;--yellow:#ffd700;--orange:#ff8c00;
+  --text:#e2eaf5;--text2:#7a92b3;--text3:#3d5475;--glow-green:0 0 24px rgba(0,255,136,0.2);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,212,255,0.02) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,212,255,0.02) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;}
+.page-title{font-size:24px;font-weight:800;margin-bottom:4px;}
+.page-title span{color:var(--accent);}
+.page-sub{font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:28px;}
+.grid{display:grid;grid-template-columns:1fr 420px;gap:24px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;}
+.card:last-child{margin-bottom:0;}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;}
+.card-body{padding:22px;}
+.form-group{margin-bottom:18px;}
+.form-group:last-child{margin-bottom:0;}
+.label{font-size:12px;font-weight:700;letter-spacing:0.4px;margin-bottom:8px;display:flex;justify-content:space-between;}
+.label-r{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;font-weight:400;}
+.req{color:var(--red);}
+.input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;
+  padding:11px 15px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;transition:all 0.2s;}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.08);}
+.input.valid{border-color:var(--green);}
+.input.error{border-color:var(--red);}
+.input::placeholder{color:var(--text3);}
+.hint{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:5px;}
+.err{font-size:11px;color:var(--red);font-family:'JetBrains Mono',monospace;margin-top:5px;display:none;}
+.err.show{display:block;}
+.btn{padding:12px 22px;border-radius:9px;border:none;cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:800;transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:8px;}
+.btn-green{background:linear-gradient(135deg,var(--green),var(--green2));color:#000;box-shadow:var(--glow-green);width:100%;}
+.btn-green:hover{transform:translateY(-2px);}
+.btn-green:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);}
+/* Terminal */
+.terminal-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;display:none;margin-top:16px;}
+.terminal-wrap.show{display:block;}
+.term-head{background:var(--surface2);padding:9px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);}
+.dot{width:10px;height:10px;border-radius:50%;}
+.terminal{background:#050810;font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:12px 14px;max-height:200px;overflow-y:auto;line-height:2;}
+.log-line{display:flex;gap:8px;}
+.lt{color:#2d4a6e;min-width:60px;flex-shrink:0;}
+.ltag{min-width:52px;font-weight:700;flex-shrink:0;}
+.ltag.INFO{color:var(--accent)}.ltag.OK{color:var(--green)}.ltag.ERR{color:var(--red)}.ltag.CMD{color:var(--yellow)}
+.lmsg{color:#8aa8c8;}.lmsg.hl{color:var(--text);font-weight:700;}
+.prog-wrap{padding:10px 14px;border-top:1px solid var(--border);background:var(--surface2);}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;font-family:'JetBrains Mono',monospace;margin-bottom:5px;color:var(--text2);}
+.prog-pct{color:var(--accent);font-weight:700;}
+.prog-track{background:var(--border);border-radius:3px;height:4px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:3px;transition:width 0.5s;}
+/* Success */
+.success-box{background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);border-radius:12px;
+  padding:24px;text-align:center;display:none;margin-top:16px;}
+.success-box.show{display:block;animation:popIn 0.35s ease;}
+@keyframes popIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.s-icon{font-size:36px;margin-bottom:10px;}
+.s-title{font-size:18px;font-weight:800;color:var(--green);margin-bottom:6px;}
+.s-sub{font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:16px;}
+.result-rows{text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px;}
+.rr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(30,45,69,0.5);font-size:11px;font-family:'JetBrains Mono',monospace;}
+.rr:last-child{border-bottom:none;}
+.rk{color:var(--text3)}.rv{color:var(--green);font-weight:700;}
+/* Preview sidebar */
+.preview-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:sticky;top:20px;}
+.prev-head{padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px;font-weight:800;}
+.prev-body{padding:20px;}
+.prev-icon{width:52px;height:52px;background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,255,136,0.1));
+  border:2px solid rgba(0,212,255,0.2);border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:24px;margin:0 auto 14px;}
+.prev-name{text-align:center;font-size:17px;font-weight:800;margin-bottom:3px;}
+.prev-id{text-align:center;font-size:11px;color:var(--accent);font-family:'JetBrains Mono',monospace;margin-bottom:16px;}
+.prev-row{display:flex;justify-content:space-between;margin-bottom:8px;}
+.pk{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.pv{font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent);}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,0.2);border-top-color:#000;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#243452;border-radius:2px}
+</style>
+<script src="/_nav.js"></script>
+</head>
+<body>
+<script>requireAuth();document.write('<style>'+NAV_CSS+'</style>');document.write('<div class="layout">');document.write(navHTML('Enroll Org'));</script>
+<div class="main-content">
+  <div class="page-title">Enroll <span>New Org</span></div>
+  <div class="page-sub">POST /api/buyers → DB save → channel auto-create</div>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <div>
+      <div class="card">
+        <div class="card-header">⬡ Organization Details</div>
+        <div class="card-body">
+          <div class="form-group">
+            <div class="label">Buyer ID <span class="req">*</span><span class="label-r">buyerId</span></div>
+            <input class="input" id="buyerId" placeholder="e.g. buyer3" oninput="onInput()">
+            <div class="hint">Lowercase letters, numbers, hyphens only</div>
+            <div class="err" id="idErr">Only lowercase letters, numbers, hyphens allowed</div>
+          </div>
+          <div class="form-group">
+            <div class="label">Organization Name <span class="req">*</span><span class="label-r">buyerName</span></div>
+            <input class="input" id="buyerName" placeholder="e.g. Buyer Three Corp" oninput="onInput()">
+            <div class="hint">Full display name</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-green" id="enrollBtn" onclick="runEnroll()" disabled style="justify-content:center;">
+        <span id="btnTxt">Fill both fields to enroll</span>
+      </button>
+
+      <!-- Terminal -->
+      <div class="terminal-wrap" id="termWrap">
+        <div class="term-head">
+          <div class="dot" style="background:#ff5f57"></div>
+          <div class="dot" style="background:#febc2e"></div>
+          <div class="dot" style="background:#28c840"></div>
+          <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text3);margin-left:6px">script execution</span>
+          <span id="runTag" style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--orange);display:none">● RUNNING</span>
+          <span id="doneTag" style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--green);display:none">✓ DONE</span>
+        </div>
+        <div class="terminal" id="terminal"></div>
+        <div class="prog-wrap">
+          <div class="prog-row"><span>Progress</span><span class="prog-pct" id="pct">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="progBar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div class="success-box" id="successBox">
+        <div class="s-icon">✅</div>
+        <div class="s-title">Enrollment Successful!</div>
+        <div class="s-sub" id="sSub"></div>
+        <div class="result-rows">
+          <div class="rr"><span class="rk">buyerId</span><span class="rv" id="r-id">—</span></div>
+          <div class="rr"><span class="rk">buyerName</span><span class="rv" id="r-name">—</span></div>
+          <div class="rr"><span class="rk">channel</span><span class="rv" id="r-ch">—</span></div>
+          <div class="rr"><span class="rk">status</span><span class="rv">ACTIVE</span></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button class="btn btn-ghost btn-sm" onclick="resetForm()">+ Enroll Another</button>
+          <button class="btn" style="background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);" onclick="window.location='/orgs.html'">View All Orgs →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Preview -->
+    <div>
+      <div class="preview-card">
+        <div class="prev-head">🔍 Live Preview</div>
+        <div class="prev-body">
+          <div class="prev-icon">⬡</div>
+          <div class="prev-name" id="pName">OrgName</div>
+          <div class="prev-id" id="pId">buyer-id</div>
+          <div class="prev-row"><span class="pk">channel</span><span class="pv" id="pCh">channel-buyerid</span></div>
+          <div class="prev-row"><span class="pk">msp_id</span><span class="pv" id="pMsp">BuyeridMSP</span></div>
+          <div class="prev-row"><span class="pk">status</span><span class="pv" style="color:var(--green)">will be active</span></div>
+          <div class="divider"></div>
+          <div style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:8px;">API CALLS</div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text2);line-height:2">
+            POST /api/buyers<br>
+            → buyerId: <span style="color:var(--accent)" id="sp-id">—</span><br>
+            → buyerName: <span style="color:var(--green)" id="sp-name">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function pad(n){return String(n).padStart(2,'0');}
+function log(tag,msg,hl=false){
+  const now=new Date();
+  const ts=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const d=document.createElement('div');d.className='log-line';
+  d.innerHTML=`<span class="lt">${ts}</span><span class="ltag ${tag}">[${tag}]</span><span class="lmsg ${hl?'hl':''}">${msg}</span>`;
+  document.getElementById('terminal').appendChild(d);
+  document.getElementById('terminal').scrollTop=9999;
+}
+function setP(p){document.getElementById('progBar').style.width=p+'%';document.getElementById('pct').textContent=p+'%';}
+
+function onInput(){
+  const id=document.getElementById('buyerId').value.trim();
+  const nm=document.getElementById('buyerName').value.trim();
+  const inp=document.getElementById('buyerId');
+  const err=document.getElementById('idErr');
+  // Validate id
+  if(id && !/^[a-z0-9-]+$/.test(id)){inp.classList.add('error');err.classList.add('show');}
+  else{inp.classList.remove('error');err.classList.remove('show');if(id)inp.classList.add('valid');}
+  if(nm)document.getElementById('buyerName').classList.add('valid');
+  // Preview update
+  document.getElementById('pName').textContent=nm||'OrgName';
+  document.getElementById('pId').textContent=id||'buyer-id';
+  document.getElementById('pCh').textContent=id?`channel-${id}`:'channel-buyerid';
+  document.getElementById('pMsp').textContent=id?(id.charAt(0).toUpperCase()+id.slice(1)+'MSP'):'BuyerMSP';
+  document.getElementById('sp-id').textContent=id||'—';
+  document.getElementById('sp-name').textContent=nm||'—';
+  // Enable btn
+  const ok=id&&/^[a-z0-9-]+$/.test(id)&&nm.length>=2;
+  document.getElementById('enrollBtn').disabled=!ok;
+  document.getElementById('btnTxt').textContent=ok?'🚀 Enroll Organization':'Fill both fields to enroll';
+}
+
+async function runEnroll(){
+  const buyerId=document.getElementById('buyerId').value.trim();
+  const buyerName=document.getElementById('buyerName').value.trim();
+  document.getElementById('termWrap').classList.add('show');
+  document.getElementById('terminal').innerHTML='';
+  document.getElementById('successBox').classList.remove('show');
+  document.getElementById('runTag').style.display='inline';
+  document.getElementById('doneTag').style.display='none';
+  setP(0);
+  document.getElementById('enrollBtn').disabled=true;
+  document.getElementById('enrollBtn').innerHTML='<span class="spinner"></span> Running...';
+
+  try{
+    log('INFO',`Enrolling: ${buyerId} — ${buyerName}`);
+    log('CMD','POST /api/buyers');
+    setP(30);
+
+    const res=await apiFetch('/api/buyers',{
+      method:'POST',
+      body:JSON.stringify({buyerId,buyerName})
+    });
+    setP(70);
+    if(!res||!res.success) throw new Error(res?.error||'API failed');
+
+    log('OK',`Buyer created ✓`);
+    setP(100);
+    log('OK',`✓ ${buyerName} enrolled successfully!`,true);
+    document.getElementById('runTag').style.display='none';
+    document.getElementById('doneTag').style.display='inline';
+
+    setTimeout(()=>{
+      document.getElementById('successBox').classList.add('show');
+      document.getElementById('sSub').textContent=`${buyerId} · ${buyerName} · enrolled`;
+      document.getElementById('r-id').textContent=buyerId;
+      document.getElementById('r-name').textContent=buyerName;
+      document.getElementById('r-ch').textContent=`channel-${buyerId}`;
+    },400);
+  }catch(err){
+    log('ERR',`Failed: ${err.message}`);
+    document.getElementById('runTag').style.display='none';
+    document.getElementById('enrollBtn').disabled=false;
+    document.getElementById('enrollBtn').innerHTML='⟳ Retry';
+  }
+}
+
+function resetForm(){
+  document.getElementById('buyerId').value='';
+  document.getElementById('buyerName').value='';
+  document.getElementById('buyerId').className='input';
+  document.getElementById('buyerName').className='input';
+  document.getElementById('termWrap').classList.remove('show');
+  document.getElementById('successBox').classList.remove('show');
+  document.getElementById('enrollBtn').disabled=true;
+  document.getElementById('btnTxt').textContent='Fill both fields to enroll';
+  document.getElementById('enrollBtn').innerHTML='<span id="btnTxt">Fill both fields to enroll</span>';
+  setP(0);
+}
+</script>
+</body>
+</html>

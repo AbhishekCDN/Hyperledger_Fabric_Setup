@@ -1,0 +1,6 @@
+# Fabric binary files — NEVER convert line endings
+*.block binary
+*.pb binary
+*.pem binary
+*.crt binary
+*.key binary

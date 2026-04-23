@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizations — FabricNet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--surface:#0d1422;--surface2:#111827;--border:#1e2d45;--border2:#243452;
+  --accent:#00d4ff;--green:#00ff88;--red:#ff3860;--text:#e2eaf5;--text2:#7a92b3;--text3:#3d5475;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;}
+.page-title{font-size:24px;font-weight:800;margin-bottom:4px;}.page-title span{color:var(--accent);}
+.page-sub{font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:24px;}
+.top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.btn{padding:10px 20px;border-radius:9px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;transition:all 0.2s;display:inline-flex;align-items:center;gap:7px;}
+.btn-accent{background:linear-gradient(135deg,var(--accent),#0090cc);color:#000;box-shadow:0 0 20px rgba(0,212,255,0.2);}
+.btn-accent:hover{transform:translateY(-1px);}
+.btn-danger{background:rgba(255,56,96,0.1);color:var(--red);border:1px solid rgba(255,56,96,0.2);padding:6px 12px;font-size:12px;}
+.btn-danger:hover{background:rgba(255,56,96,0.2);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--border);}
+th{padding:11px 16px;font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-align:left;text-transform:uppercase;letter-spacing:1px;font-weight:500;}
+td{padding:14px 16px;font-size:13px;border-bottom:1px solid rgba(30,45,69,0.4);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.01);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-family:'JetBrains Mono',monospace;}
+.badge-green{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.2);}
+.badge-blue{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+.empty{padding:48px;text-align:center;color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:13px;}
+.empty a{color:var(--accent);text-decoration:none;}
+.search{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;width:240px;transition:all 0.2s;}
+.search:focus{border-color:var(--accent);}
+.search::placeholder{color:var(--text3);}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid rgba(255,56,96,0.3);border-left:3px solid var(--red);border-radius:10px;padding:12px 18px;display:none;font-size:13px;z-index:999;animation:toastIn 0.3s ease;}
+.toast.ok{border-color:rgba(0,255,136,0.3);border-left-color:var(--green);}
+@keyframes toastIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+</style>
+<script src="/_nav.js"></script>
+</head>
+<body>
+<script>requireAuth();document.write('<style>'+NAV_CSS+'</style>');document.write('<div class="layout">');document.write(navHTML('Orgs'));</script>
+<div class="main-content">
+  <div class="page-title">Enrolled <span>Organizations</span></div>
+  <div class="page-sub">All orgs stored in local DB + enrolled on Fabric network</div>
+  <div class="top-row">
+    <input class="search" id="search" placeholder="🔍  Search orgs..." oninput="filterTable()">
+    <a href="/enroll.html" class="btn btn-accent">+ Enroll New Org</a>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>#</th><th>Buyer ID</th><th>Org Name</th><th>Channel</th><th>Status</th><th>Enrolled</th><th>Action</th></tr></thead>
+      <tbody id="orgTable"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let allOrgs = [];
+
+async function loadOrgs(){
+  const data = await apiFetch('/api/buyers');
+  if(!data || !data.success){ showToast('Failed to load orgs','err'); return; }
+  allOrgs = data.orgs || data.data || [];
+  renderTable(allOrgs);
+}
+
+function renderTable(orgs){
+  const tbody = document.getElementById('orgTable');
+  if(!orgs.length){
+    tbody.innerHTML=`<tr><td colspan="7" class="empty">Koi org nahi hai. <a href="/enroll.html">Enroll karein →</a></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = orgs.map((o,i)=>`
+    <tr id="row-${o.id}">
+      <td style="color:var(--text3);font-family:'JetBrains Mono',monospace">${i+1}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:700">${o.buyer_id}</td>
+      <td style="font-weight:700">${o.buyer_name}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--text2);font-size:12px">${o.channel||'—'}</td>
+      <td><span class="badge badge-green">● ${o.status||'active'}</span></td>
+      <td style="color:var(--text3);font-size:12px;font-family:'JetBrains Mono',monospace">${new Date(o.enrolled).toLocaleDateString('en-IN')}</td>
+      <td><button class="btn btn-danger" onclick="deleteOrg(${o.id},'${o.buyer_id}')">✕ Remove</button></td>
+    </tr>`).join('');
+}
+
+function filterTable(){
+  const q = document.getElementById('search').value.toLowerCase();
+  renderTable(allOrgs.filter(o=>
+    o.buyer_id.toLowerCase().includes(q) || o.buyer_name.toLowerCase().includes(q)
+  ));
+}
+
+async function deleteOrg(id, name){
+  if(!confirm(`"${name}" ko remove karein DB se?`)) return;
+  const data = await apiFetch(`/api/buyers/${id}`, {method:'DELETE'});
+  if(data?.success){
+    allOrgs = allOrgs.filter(o=>o.id!==id);
+    renderTable(allOrgs);
+    showToast(`${name} removed`,'ok');
+  } else {
+    showToast('Remove failed','err');
+  }
+}
+
+function showToast(msg, type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast ${type}`;t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+
+loadOrgs();
+</script>
+</body>
+</html>

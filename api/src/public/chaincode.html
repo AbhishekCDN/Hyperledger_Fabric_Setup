@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaincode — FabricNet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--surface:#0d1422;--surface2:#111827;--border:#1e2d45;--border2:#243452;
+  --accent:#00d4ff;--green:#00ff88;--green2:#00b860;--red:#ff3860;--yellow:#ffd700;
+  --orange:#ff8c00;--purple:#a855f7;--text:#e2eaf5;--text2:#7a92b3;--text3:#3d5475;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;}
+
+.page-title{font-size:24px;font-weight:800;margin-bottom:4px;}
+.page-title span{color:var(--accent);}
+.page-sub{font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:24px;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content;}
+.tab{padding:9px 22px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;color:var(--text2);transition:all 0.2s;border:none;background:transparent;font-family:'Syne',sans-serif;}
+.tab:hover{color:var(--text);}
+.tab.active{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+
+/* PANELS */
+.panel{display:none;}.panel.active{display:block;}
+
+/* LAYOUT */
+.grid2{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.card:last-child{margin-bottom:0;}
+.card-header{padding:14px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-body{padding:20px;}
+
+/* FORM */
+.form-group{margin-bottom:15px;}.form-group:last-child{margin-bottom:0;}
+.label{font-size:12px;font-weight:700;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;}
+.label-hint{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;font-weight:400;}
+.req{color:var(--red);margin-left:2px;}
+.input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;transition:all 0.2s;}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.08);}
+.input::placeholder{color:var(--text3);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.info-box{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;line-height:1.8;margin-bottom:16px;}
+
+/* BUTTONS */
+.btn{padding:11px 20px;border-radius:9px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;}
+.btn-full{width:100%;justify-content:center;}
+.btn-green{background:linear-gradient(135deg,var(--green),var(--green2));color:#000;box-shadow:0 0 20px rgba(0,255,136,0.12);}
+.btn-green:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,255,136,0.25);}
+.btn-accent{background:linear-gradient(135deg,var(--accent),#0090cc);color:#000;}
+.btn-accent:hover:not(:disabled){transform:translateY(-1px);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none!important;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);}
+.btn-sm{padding:6px 14px;font-size:12px;}
+.btn-danger{background:rgba(255,56,96,0.08);color:var(--red);border:1px solid rgba(255,56,96,0.2);padding:5px 11px;font-size:11px;border-radius:7px;}
+.btn-danger:hover{background:rgba(255,56,96,0.18);}
+.btn-approve{background:rgba(0,255,136,0.08);color:var(--green);border:1px solid rgba(0,255,136,0.2);padding:5px 11px;font-size:11px;border-radius:7px;}
+.btn-approve:hover{background:rgba(0,255,136,0.18);}
+
+/* TERMINAL */
+.term-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;display:none;margin-top:14px;}
+.term-wrap.show{display:block;}
+.term-head{background:var(--surface2);padding:8px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);}
+.dot{width:9px;height:9px;border-radius:50%;}
+.term-label{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);margin-left:6px;}
+.term-status{margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;display:none;}
+.term-status.running{display:inline;color:var(--orange);}
+.term-status.done{display:inline;color:var(--green);}
+.term-status.err{display:inline;color:var(--red);}
+.terminal{background:#050810;font-family:'JetBrains Mono',monospace;font-size:11px;padding:12px 14px;max-height:260px;overflow-y:auto;line-height:2;}
+.log-line{display:flex;gap:8px;margin-bottom:1px;}
+.lt{color:#233;min-width:58px;flex-shrink:0;}
+.ltag{min-width:52px;font-weight:700;flex-shrink:0;}
+.ltag.INFO{color:var(--accent)}.ltag.OK{color:var(--green)}.ltag.ERR{color:var(--red)}.ltag.CMD{color:var(--yellow)}.ltag.STEP{color:var(--orange)}.ltag.WARN{color:#f5a623}
+.lmsg{color:#8aa8c8;word-break:break-all;}.lmsg.hl{color:var(--text);font-weight:700;}
+.prog-wrap{padding:10px 14px;border-top:1px solid var(--border);background:var(--surface2);}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;font-family:'JetBrains Mono',monospace;margin-bottom:5px;color:var(--text2);}
+.prog-pct{color:var(--accent);font-weight:700;}
+.prog-track{background:var(--border);border-radius:3px;height:4px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:3px;transition:width 0.5s ease;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--border);}
+th{padding:10px 14px;font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-align:left;text-transform:uppercase;letter-spacing:1px;font-weight:500;}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid rgba(30,45,69,0.4);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.015);}
+.mono{font-family:'JetBrains Mono',monospace;}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-family:'JetBrains Mono',monospace;}
+.badge-green{background:rgba(0,255,136,0.08);color:var(--green);border:1px solid rgba(0,255,136,0.2);}
+.badge-orange{background:rgba(255,140,0,0.1);color:var(--orange);border:1px solid rgba(255,140,0,0.2);}
+.badge-blue{background:rgba(0,212,255,0.08);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+.empty-state{padding:36px;text-align:center;color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:12px;}
+
+/* WEAPON CARDS */
+.weapon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:16px;}
+.wc{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:15px;transition:all 0.2s;}
+.wc:hover{border-color:var(--border2);transform:translateY(-2px);}
+.wc-name{font-size:14px;font-weight:800;margin-bottom:3px;}
+.wc-id{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:10px;}
+.wc-stat{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;}
+.wc-key{color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.wc-val{font-weight:700;font-family:'JetBrains Mono',monospace;}
+
+/* QUERY BAR */
+.qbar{display:flex;gap:10px;margin-bottom:20px;align-items:flex-end;}
+.qbar-field{flex:1;}
+.qbar-label{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:6px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border-left:3px solid var(--green);border:1px solid rgba(0,255,136,0.25);border-radius:10px;padding:12px 18px;display:none;font-size:13px;z-index:9999;max-width:360px;}
+.toast.err{border-left-color:var(--red);border-color:rgba(255,56,96,0.25);}
+
+/* SPINNER */
+.spin{width:14px;height:14px;border:2px solid rgba(0,0,0,0.25);border-top-color:currentColor;border-radius:50%;animation:spin 0.6s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:#243452;border-radius:2px}
+</style>
+<script src="/_nav.js"></script>
+</head>
+<body>
+<script>
+requireAuth();
+document.write('<style>' + NAV_CSS + '</style>');
+document.write('<div class="layout">');
+document.write(navHTML('Chaincode'));
+</script>
+
+<div class="main-content">
+  <div class="page-title">Chaincode & <span>Transactions</span></div>
+  <div class="page-sub">DefenseTradeCC — deploy · weapons · orders</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('deploy')">⟳&nbsp; Deploy</button>
+    <button class="tab" onclick="switchTab('weapons')">🔫&nbsp; Weapons</button>
+    <button class="tab" onclick="switchTab('orders')">📦&nbsp; Orders</button>
+  </div>
+
+  <!-- ══════════════════════ TAB: DEPLOY ══════════════════════ -->
+  <div class="panel active" id="tab-deploy">
+    <div class="grid2">
+
+      <!-- Left: form + terminal -->
+      <div>
+        <div class="card">
+          <div class="card-header">⟳ Deploy DefenseTradeCC</div>
+          <div class="card-body">
+            <div class="info-box">
+              ℹ Runs: package → install (RGL + Buyer) → approve × 2 → commit<br>
+              Already-done steps are skipped automatically (idempotent).
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label">Buyer ID <span class="req">*</span><span class="label-hint">e.g. buyer1</span></div>
+                <input class="input" id="d-buyerId" placeholder="buyer1" oninput="autoChannel()">
+              </div>
+              <div class="form-group">
+                <div class="label">Channel <span class="req">*</span></div>
+                <input class="input" id="d-channel" placeholder="ch-rgl-buyer1">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label">CC Name</div>
+                <input class="input" id="d-ccName" value="DefenseTradeCC">
+              </div>
+              <div class="form-group">
+                <div class="label">Version</div>
+                <input class="input" id="d-ccVersion" value="1.0">
+              </div>
+            </div>
+
+            <div class="form-group" style="max-width:120px">
+              <div class="label">Sequence</div>
+              <input class="input" id="d-sequence" value="1" type="number" min="1">
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-green btn-full" id="deployBtn" onclick="runDeploy()">
+          🚀 Deploy Chaincode
+        </button>
+
+        <!-- Deploy terminal -->
+        <div class="term-wrap" id="deployTerm">
+          <div class="term-head">
+            <div class="dot" style="background:#ff5f57"></div>
+            <div class="dot" style="background:#febc2e"></div>
+            <div class="dot" style="background:#28c840"></div>
+            <span class="term-label" id="dLabel">deploy-chaincode.sh</span>
+            <span class="term-status running" id="dRunning">● RUNNING</span>
+            <span class="term-status done"    id="dDone">✓ DONE</span>
+            <span class="term-status err"     id="dErr">✕ ERROR</span>
+          </div>
+          <div class="terminal" id="deployLog"></div>
+          <div class="prog-wrap">
+            <div class="prog-row"><span>Deploy Progress</span><span class="prog-pct" id="dPct">0%</span></div>
+            <div class="prog-track"><div class="prog-fill" id="dBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: deployed list -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <span>📋 Deployed</span>
+            <button class="btn btn-ghost btn-sm" onclick="loadDeployed()">↻ Refresh</button>
+          </div>
+          <table>
+            <thead><tr><th>Name</th><th>Ver</th><th>Channel</th><th></th></tr></thead>
+            <tbody id="deployedTbody">
+              <tr><td colspan="4" class="empty-state">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TAB: WEAPONS ═════════════════════ -->
+  <div class="panel" id="tab-weapons">
+    <div class="grid2">
+
+      <!-- Left: list weapon form + terminal -->
+      <div>
+        <div class="card">
+          <div class="card-header">🔫 List New Weapon</div>
+          <div class="card-body">
+            <div class="info-box">
+              Calls <strong>DefenseTradeContract:ListWeapon</strong><br>
+              RGL + Buyer both endorse. Only RGL Admin can list.
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label">Channel <span class="req">*</span></div>
+                <input class="input" id="w-channel" placeholder="ch-rgl-buyer1">
+              </div>
+              <div class="form-group">
+                <div class="label">Buyer ID <span class="req">*</span></div>
+                <input class="input" id="w-buyerId" placeholder="buyer1">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label">Weapon ID <span class="req">*</span></div>
+                <input class="input" id="w-id" placeholder="WPN001">
+              </div>
+              <div class="form-group">
+                <div class="label">Name <span class="req">*</span></div>
+                <input class="input" id="w-name" placeholder="AK-47 Rifle">
+              </div>
+            </div>
+            <div class="form-group">
+              <div class="label">Description</div>
+              <input class="input" id="w-desc" placeholder="7.62mm assault rifle">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label">Price (USD) <span class="req">*</span></div>
+                <input class="input" id="w-price" placeholder="1500" type="number" min="0">
+              </div>
+              <div class="form-group">
+                <div class="label">Quantity <span class="req">*</span></div>
+                <input class="input" id="w-qty" placeholder="100" type="number" min="1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-accent btn-full" id="listWeaponBtn" onclick="listWeapon()">
+          📡 Submit to Blockchain
+        </button>
+
+        <div class="term-wrap" id="weaponTerm">
+          <div class="term-head">
+            <div class="dot" style="background:#ff5f57"></div>
+            <div class="dot" style="background:#febc2e"></div>
+            <div class="dot" style="background:#28c840"></div>
+            <span class="term-label">chaincode invoke · ListWeapon</span>
+            <span class="term-status running" id="wRunning">● RUNNING</span>
+            <span class="term-status done"    id="wDone">✓ DONE</span>
+            <span class="term-status err"     id="wErr">✕ ERROR</span>
+          </div>
+          <div class="terminal" id="weaponLog"></div>
+        </div>
+      </div>
+
+      <!-- Right: weapon viewer -->
+      <div>
+        <div class="card">
+          <div class="card-header">📋 Weapons on Chain</div>
+          <div class="card-body" style="padding-bottom:12px;">
+            <div class="qbar">
+              <div class="qbar-field">
+                <div class="qbar-label">Channel</div>
+                <input class="input" id="qw-channel" placeholder="ch-rgl-buyer1">
+              </div>
+              <div class="qbar-field">
+                <div class="qbar-label">Buyer ID</div>
+                <input class="input" id="qw-buyerId" placeholder="buyer1">
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="loadWeapons()">Query</button>
+            </div>
+          </div>
+          <div id="weaponCards">
+            <div class="empty-state">Enter channel + buyer then click Query</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TAB: ORDERS ══════════════════════ -->
+  <div class="panel" id="tab-orders">
+    <div class="grid2">
+
+      <!-- Left: place order form + terminal -->
+      <div>
+        <div class="card">
+          <div class="card-header">📦 Place Order</div>
+          <div class="card-body">
+            <div class="info-box">
+              Calls <strong>DefenseTradeContract:BuyWeapon</strong><br>
+              Buyer + RGL both endorse. Status starts as <em>pending</em>.
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label">Channel <span class="req">*</span></div>
+                <input class="input" id="o-channel" placeholder="ch-rgl-buyer1">
+              </div>
+              <div class="form-group">
+                <div class="label">Buyer ID <span class="req">*</span></div>
+                <input class="input" id="o-buyerId" placeholder="buyer1">
+              </div>
+            </div>
+            <div class="form-group">
+              <div class="label">Order ID <span class="req">*</span></div>
+              <input class="input" id="o-orderId" placeholder="ORD001">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label">Weapon ID <span class="req">*</span></div>
+                <input class="input" id="o-weaponId" placeholder="WPN001">
+              </div>
+              <div class="form-group">
+                <div class="label">Quantity <span class="req">*</span></div>
+                <input class="input" id="o-qty" placeholder="10" type="number" min="1">
+              </div>
+            </div>
+            <div class="form-group">
+              <div class="label">Buyer User <span class="req">*</span><span class="label-hint">wallet identity jo sign karega</span></div>
+              <input class="input" id="o-callerUserId" placeholder="user1">
+              <div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:5px;">
+                ⚡ Ye user <strong>user1@buyerId.internal</strong> wallet se sign karega. Pehle /users pe register karo.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-accent btn-full" id="orderBtn" onclick="placeOrder()">
+          📦 Place Order
+        </button>
+
+        <div class="term-wrap" id="orderTerm">
+          <div class="term-head">
+            <div class="dot" style="background:#ff5f57"></div>
+            <div class="dot" style="background:#febc2e"></div>
+            <div class="dot" style="background:#28c840"></div>
+            <span class="term-label">chaincode invoke · BuyWeapon</span>
+            <span class="term-status running" id="oRunning">● RUNNING</span>
+            <span class="term-status done"    id="oDone">✓ DONE</span>
+            <span class="term-status err"     id="oErr">✕ ERROR</span>
+          </div>
+          <div class="terminal" id="orderLog"></div>
+        </div>
+      </div>
+
+      <!-- Right: orders table -->
+      <div>
+        <div class="card">
+          <div class="card-header">📋 Orders on Chain</div>
+          <div class="card-body" style="padding-bottom:12px;">
+            <div class="qbar">
+              <div class="qbar-field">
+                <div class="qbar-label">Channel</div>
+                <input class="input" id="qo-channel" placeholder="ch-rgl-buyer1">
+              </div>
+              <div class="qbar-field">
+                <div class="qbar-label">Buyer ID</div>
+                <input class="input" id="qo-buyerId" placeholder="buyer1">
+              </div>
+              <div class="qbar-field">
+                <div class="qbar-label">User (wallet)</div>
+                <input class="input" id="qo-callerUserId" placeholder="user1">
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="loadOrders()">Query</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Order ID</th><th>Weapon</th><th>Qty</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="ordersTbody">
+              <tr><td colspan="5" class="empty-state">Query orders above</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /main-content -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Tab ───────────────────────────────────────────────────────
+function switchTab(name) {
+  const names = ['deploy','weapons','orders'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', names[i]===name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+function autoChannel() {
+  const id = document.getElementById('d-buyerId').value.trim();
+  if (id) document.getElementById('d-channel').value = 'ch-rgl-' + id;
+}
+
+// ── Logger ────────────────────────────────────────────────────
+function tsNow() {
+  const n=new Date(); const p=x=>String(x).padStart(2,'0');
+  return p(n.getHours())+':'+p(n.getMinutes())+':'+p(n.getSeconds());
+}
+function log(termId, tag, msg, hl=false) {
+  const wrap = document.getElementById(termId);
+  const row  = document.createElement('div'); row.className='log-line';
+  row.innerHTML = `<span class="lt">${tsNow()}</span>`
+    + `<span class="ltag ${tag}">[${tag}]</span>`
+    + `<span class="lmsg${hl?' hl':''}">${msg}</span>`;
+  wrap.appendChild(row); wrap.scrollTop = 99999;
+}
+function setProgress(pct) {
+  document.getElementById('dBar').style.width = pct + '%';
+  document.getElementById('dPct').textContent  = pct + '%';
+}
+function termStatus(prefix, state) { // state: 'running' | 'done' | 'err' | ''
+  ['running','done','err'].forEach(s => {
+    document.getElementById(prefix+s.charAt(0).toUpperCase()+s.slice(1)).style.display =
+      (s===state) ? 'inline' : 'none';
+  });
+}
+
+// ── DEPLOY ────────────────────────────────────────────────────
+async function runDeploy() {
+  const buyerId     = document.getElementById('d-buyerId').value.trim();
+  const channelName = document.getElementById('d-channel').value.trim();
+  const ccName      = document.getElementById('d-ccName').value.trim() || 'DefenseTradeCC';
+  const ccVersion   = document.getElementById('d-ccVersion').value.trim() || '1.0';
+  const sequence    = parseInt(document.getElementById('d-sequence').value) || 1;
+
+  if (!buyerId || !channelName) { toast('buyerId aur channel required', 'err'); return; }
+
+  const btn = document.getElementById('deployBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Deploying…';
+
+  document.getElementById('deployTerm').classList.add('show');
+  document.getElementById('deployLog').innerHTML = '';
+  termStatus('d', 'running');
+  setProgress(5);
+
+  log('deployLog','INFO', `Channel: ${channelName}  Buyer: ${buyerId}`);
+  log('deployLog','CMD',  `deploy-chaincode.sh --channel ${channelName} --buyer-id ${buyerId} --cc-name ${ccName} --cc-version ${ccVersion} --sequence ${sequence}`);
+  log('deployLog','STEP', 'Sending to server…');
+
+  // Fake step progress while waiting (script takes ~30s)
+  const steps = [
+    [15, 'STEP', 'Step 1/8: Package chaincode…'],
+    [28, 'STEP', 'Step 2/8: Install on RGL peer…'],
+    [42, 'STEP', 'Step 3/8: Install on Buyer peer…'],
+    [55, 'STEP', 'Step 4/8: Approve by RGL…'],
+    [68, 'STEP', 'Step 5/8: Approve by Buyer…'],
+    [80, 'STEP', 'Step 6/8: Check commit readiness…'],
+    [90, 'STEP', 'Step 7/8: Commit chaincode…'],
+    [95, 'STEP', 'Step 8/8: Verify…'],
+  ];
+  let si = 0;
+  const ticker = setInterval(() => {
+    if (si < steps.length) {
+      setProgress(steps[si][0]);
+      log('deployLog', steps[si][1], steps[si][2]);
+      si++;
+    }
+  }, 3500);
+
+  try {
+    const data = await apiFetch('/api/chaincode/deploy', {
+      method: 'POST',
+      body: JSON.stringify({ channelName, buyerId, ccName, ccVersion, sequence })
+    });
+    clearInterval(ticker);
+    if (!data?.success) throw new Error(data?.error || 'Deploy failed');
+
+    // Parse actual script output
+    const lines = (data.data?.output || '').split('\n').filter(Boolean);
+    lines.forEach(raw => {
+      const l = raw.replace(/\x1B\[[0-9;]*m/g, '').trim();
+      if (!l) return;
+      if      (l.match(/\[OK\]|✓ Chain|successfully/i)) log('deployLog','OK',   l.replace(/.*\[OK\]\s*/,''), l.includes('DEPLOYED'));
+      else if (l.match(/STEP\s*[0-9]/i||l.match(/══/)))  log('deployLog','STEP', l.replace(/.*\[INFO\]\s*/,''));
+      else if (l.match(/\[ERROR\]/i))                     log('deployLog','ERR',  l.replace(/.*\[ERROR\]\s*/,''));
+      else if (l.match(/Package ID/i))                    log('deployLog','INFO', l, true);
+      else                                                log('deployLog','INFO', l);
+    });
+
+    setProgress(100);
+    log('deployLog','OK', '🎉 Chaincode deployed successfully!', true);
+    termStatus('d', 'done');
+    toast(`${ccName} deployed on ${channelName}`);
+    loadDeployed();
+  } catch(err) {
+    clearInterval(ticker);
+    log('deployLog','ERR', err.message);
+    termStatus('d', 'err');
+    toast(err.message, 'err');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '🚀 Deploy Chaincode';
+}
+
+// ── Deployed list ─────────────────────────────────────────────
+async function loadDeployed() {
+  const data = await apiFetch('/api/chaincode').catch(() => null);
+  if (!data?.success) return;
+  const list = data.chaincodes || [];
+  const tbody = document.getElementById('deployedTbody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No deployments recorded</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(c => `
+    <tr>
+      <td class="mono" style="color:var(--accent);font-weight:700;font-size:12px">${c.name}</td>
+      <td class="mono" style="font-size:12px">v${c.version}</td>
+      <td style="font-size:11px;color:var(--text2)" class="mono">${c.channel}</td>
+      <td><button class="btn btn-danger" onclick="deleteCC(${c.id},'${c.name}')">✕</button></td>
+    </tr>`).join('');
+}
+
+async function deleteCC(id, name) {
+  if (!confirm(`Remove "${name}" from DB?`)) return;
+  const d = await apiFetch(`/api/chaincode/${id}`, { method: 'DELETE' });
+  if (d?.success) { toast(`${name} removed`); loadDeployed(); }
+}
+
+// ── LIST WEAPON ───────────────────────────────────────────────
+async function listWeapon() {
+  const channelName = document.getElementById('w-channel').value.trim();
+  const buyerId     = document.getElementById('w-buyerId').value.trim();
+  const id          = document.getElementById('w-id').value.trim();
+  const name        = document.getElementById('w-name').value.trim();
+  const description = document.getElementById('w-desc').value.trim();
+  const price       = document.getElementById('w-price').value.trim();
+  const quantity    = document.getElementById('w-qty').value.trim();
+
+  if (!channelName || !buyerId || !id || !name || !price || !quantity) {
+    toast('Sab required fields fill karo', 'err'); return;
+  }
+
+  const btn = document.getElementById('listWeaponBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+
+  document.getElementById('weaponTerm').classList.add('show');
+  document.getElementById('weaponLog').innerHTML = '';
+  termStatus('w', 'running');
+
+  log('weaponLog','INFO', `Weapon: ${id} — ${name}`);
+  log('weaponLog','INFO', `Channel: ${channelName}  Buyer: ${buyerId}`);
+  log('weaponLog','CMD',  `DefenseTradeContract:ListWeapon [${id}, ${name}, ..., ${price}, ${quantity}]`);
+
+  try {
+    const data = await apiFetch('/api/chaincode/weapons', {
+      method: 'POST',
+      body: JSON.stringify({ channelName, buyerId, id, name, description, price, quantity })
+    });
+    if (!data?.success) throw new Error(data?.error || 'Invoke failed');
+    log('weaponLog','OK', `Weapon ${id} listed on blockchain ✓`, true);
+    termStatus('w', 'done');
+    toast(`Weapon ${id} listed`);
+  } catch(err) {
+    log('weaponLog','ERR', err.message);
+    termStatus('w', 'err');
+    toast(err.message, 'err');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '📡 Submit to Blockchain';
+}
+
+// ── LOAD WEAPONS ──────────────────────────────────────────────
+async function loadWeapons() {
+  const channel = document.getElementById('qw-channel').value.trim();
+  const buyerId = document.getElementById('qw-buyerId').value.trim();
+  if (!channel || !buyerId) { toast('Channel aur buyerId do', 'err'); return; }
+
+  document.getElementById('weaponCards').innerHTML = '<div class="empty-state">Querying blockchain…</div>';
+
+  const data = await apiFetch(`/api/chaincode/weapons?channel=${channel}&buyerId=${buyerId}`).catch(e => ({ error: e.message }));
+  if (data?.error || !data?.success) {
+    document.getElementById('weaponCards').innerHTML = `<div class="empty-state" style="color:var(--red)">${data?.error || 'Query failed'}</div>`;
+    return;
+  }
+
+  const weapons = Array.isArray(data.data) ? data.data : [];
+  if (!weapons.length) {
+    document.getElementById('weaponCards').innerHTML = '<div class="empty-state">No weapons on this channel</div>';
+    return;
+  }
+
+  document.getElementById('weaponCards').innerHTML = `<div class="weapon-grid">${
+    weapons.map(w => {
+      const r = w.Record || w;
+      return `<div class="wc">
+        <div class="wc-name">${r.name || r.Name || '—'}</div>
+        <div class="wc-id">${r.id || r.ID || w.Key || '—'}</div>
+        <div class="wc-stat"><span class="wc-key">price</span><span class="wc-val" style="color:var(--green)">$${r.price || r.Price || '—'}</span></div>
+        <div class="wc-stat"><span class="wc-key">qty</span><span class="wc-val" style="color:var(--accent)">${r.quantity || r.Quantity || '—'}</span></div>
+        <div class="wc-stat"><span class="wc-key">desc</span><span class="wc-val" style="color:var(--text2);font-size:11px">${r.description || r.Description || '—'}</span></div>
+      </div>`;
+    }).join('')
+  }</div>`;
+}
+
+// ── PLACE ORDER ───────────────────────────────────────────────
+async function placeOrder() {
+  const channelName    = document.getElementById('o-channel').value.trim();
+  const buyerId        = document.getElementById('o-buyerId').value.trim();
+  const orderId        = document.getElementById('o-orderId').value.trim();
+  const weaponId       = document.getElementById('o-weaponId').value.trim();
+  const quantity       = document.getElementById('o-qty').value.trim();
+  const callerUserId   = document.getElementById('o-callerUserId').value.trim();
+
+  if (!channelName || !buyerId || !orderId || !weaponId || !quantity) {
+    toast('Sab required fields fill karo', 'err'); return;
+  }
+  if (!callerUserId) {
+    toast('Buyer User required — wallet identity (e.g. user1)', 'err'); return;
+  }
+
+  const btn = document.getElementById('orderBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+
+  document.getElementById('orderTerm').classList.add('show');
+  document.getElementById('orderLog').innerHTML = '';
+  termStatus('o', 'running');
+
+  log('orderLog','INFO', `Order: ${orderId}  Weapon: ${weaponId}  Qty: ${quantity}`);
+  log('orderLog','INFO', `Channel: ${channelName}  Buyer: ${buyerId}`);
+  log('orderLog','INFO', `Signing as: ${callerUserId}@${buyerId}.internal`);
+  log('orderLog','CMD',  `DefenseTradeContract:BuyWeapon [${orderId}, ${weaponId}, ${quantity}]`);
+
+  try {
+    const data = await apiFetch('/api/chaincode/orders', {
+      method: 'POST',
+      body: JSON.stringify({ channelName, buyerId, orderId, weaponId, quantity, callerUserId })
+    });
+    if (!data?.success) throw new Error(data?.error || 'Order failed');
+    log('orderLog','OK', `Order ${orderId} placed — signed by ${callerUserId}@${buyerId}.internal ✓`, true);
+    termStatus('o', 'done');
+    toast(`Order ${orderId} placed`);
+  } catch(err) {
+    log('orderLog','ERR', err.message);
+    termStatus('o', 'err');
+    toast(err.message, 'err');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '📦 Place Order';
+}
+
+// ── LOAD ORDERS ───────────────────────────────────────────────
+async function loadOrders() {
+  const channel        = document.getElementById('qo-channel').value.trim();
+  const buyerId        = document.getElementById('qo-buyerId').value.trim();
+  const callerUserId   = document.getElementById('qo-callerUserId').value.trim();
+  if (!channel || !buyerId) { toast('Channel aur buyerId do', 'err'); return; }
+  if (!callerUserId)        { toast('User (wallet) do — e.g. user1', 'err'); return; }
+
+  const data = await apiFetch(`/api/chaincode/orders?channel=${channel}&buyerId=${buyerId}&callerUserId=${callerUserId}`).catch(e => ({ error: e.message }));
+  const tbody = document.getElementById('ordersTbody');
+
+  if (data?.error || !data?.success) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state" style="color:var(--red)">${data?.error || 'Query failed'}</td></tr>`;
+    return;
+  }
+
+  const orders = Array.isArray(data.data) ? data.data : [];
+  if (!orders.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No orders found</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = orders.map(o => {
+    const r       = o.Record || o;
+    const oid     = r.id || r.orderId || r.OrderId || o.Key || '—';
+    const status  = (r.status || r.Status || 'pending').toLowerCase();
+    const badgeCls= status === 'approved' ? 'badge-green' : status === 'pending' ? 'badge-orange' : 'badge-blue';
+    return `<tr>
+      <td class="mono" style="color:var(--accent);font-weight:700;font-size:12px">${oid}</td>
+      <td class="mono" style="font-size:12px">${r.weaponId || r.WeaponId || '—'}</td>
+      <td class="mono" style="font-size:12px">${r.quantity || r.Quantity || '—'}</td>
+      <td><span class="badge ${badgeCls}">${status}</span></td>
+      <td>
+        ${status !== 'approved'
+          ? `<button class="btn btn-approve" onclick="approveOrder('${oid}','${channel}','${buyerId}')">✓ Approve</button>`
+          : `<span style="color:var(--text3);font-size:12px">—</span>`
+        }
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── APPROVE ORDER ─────────────────────────────────────────────
+async function approveOrder(orderId, channelName, buyerId) {
+  if (!confirm(`Approve order "${orderId}"?`)) return;
+  const data = await apiFetch(`/api/chaincode/orders/${orderId}/approve`, {
+    method: 'POST',
+    body: JSON.stringify({ channelName, buyerId })
+  });
+  if (data?.success) { toast(`Order ${orderId} approved`); loadOrders(); }
+  else toast(data?.error || 'Approve failed', 'err');
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function toast(msg, type = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = 'toast' + (type === 'err' ? ' err' : '');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3800);
+}
+
+// Init
+loadDeployed();
+</script>
+</body>
+</html>
